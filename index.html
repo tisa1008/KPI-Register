@@ -48,19 +48,21 @@
     <option value="GECT"></option>
     <option value="FCT"></option>
     <option value="ASRCT"></option>
+    <option value="PCCT"></option>
     <option value="MA1"></option>
     <option value="MA2"></option>
     <option value="MA3"></option>
     <option value="MR1"></option>
     <option value="MR2"></option>
     <option value="MR3"></option>
+    <option value="MR4"></option>
     <option value="ANGIO"></option>
     <option value="SONO"></option>
     <option value="QC"></option>
   </datalist>
 
   <div class="max-w-4xl mx-auto theme-card rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-[#eef2f0] overflow-hidden p-6 md:p-10 flex flex-col relative">
-    <div class="absolute top-4 right-6 text-[11px] text-gray-400 font-mono tracking-wider">20261016002版</div>
+    <div class="absolute top-4 right-6 text-[11px] text-gray-400 font-mono tracking-wider">20261104003版</div>
 
     <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-5 border-b border-gray-100 pb-4 gap-3 mt-4 sm:mt-0">
       <h2 class="text-2xl font-bold theme-text-main tracking-wide">放射師 KPI 申報表</h2>
@@ -383,7 +385,7 @@
 
     const generalShiftHoursMap = {
       'AM': 4, 'PM': 4, '17-21': 4, '8-21': 4, 'B': 8, 'D': 7, 'G': 4,
-      '10-12': 2, '10-17': 6, 'E': 8, '9-18': 7, '16-17': 1
+      '10-12': 2, '10-17': 6, 'E': 8, '9-18': 6, '16-17': 1
     };
 
     const empIdInput = document.getElementById('empId');
@@ -590,12 +592,28 @@
 
     const notesInput = document.getElementById('notes');
     function checkNotesRequired() {
+      const category = categorySelect.value;
+
       let isSelfApplied = false;
       document.querySelectorAll('input[name="taskSource"]').forEach(radio => {
         if (radio.checked && radio.value === '自行申請') isSelfApplied = true;
       });
 
-      if ((categorySelect.value.includes('公務')) && isSelfApplied) {
+      // 規則優先順序：
+      // 1) 臨床教學-在職人員：必填，提醒「填寫訓練人員姓名或外訓人員」
+      // 2) 臨床受訓：必填，提醒「填寫教學放射師姓名」
+      // 3) 公務 + 自行申請：必填（原規則）
+      if (category === '臨床教學-在職人員 (5點/時)') {
+        notesInput.required = true;
+        document.getElementById('notesRequiredStar').classList.remove('hidden');
+        document.getElementById('notesOptionalText').classList.add('hidden');
+        notesInput.placeholder = '填寫訓練人員姓名或外訓人員';
+      } else if (category === '臨床受訓 (15點/時)') {
+        notesInput.required = true;
+        document.getElementById('notesRequiredStar').classList.remove('hidden');
+        document.getElementById('notesOptionalText').classList.add('hidden');
+        notesInput.placeholder = '填寫教學放射師姓名';
+      } else if ((category.includes('公務')) && isSelfApplied) {
         notesInput.required = true;
         document.getElementById('notesRequiredStar').classList.remove('hidden');
         document.getElementById('notesOptionalText').classList.add('hidden');
