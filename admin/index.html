@@ -66,7 +66,7 @@
     <div id="mainContent" class="max-w-5xl mx-auto theme-card rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-[#eef2f0] overflow-hidden p-6 md:p-8 lg:p-10 flex flex-col blur-sm opacity-50 pointer-events-none transition-all duration-500 relative">
         
         <div class="absolute top-4 right-6 text-[11px] text-gray-400 font-mono tracking-wider">
-            20260805003版
+            20261104005版
         </div>
 
         <!-- 標題列與頂部操作區 -->
@@ -194,8 +194,8 @@
                         <label class="cursor-pointer"><input type="radio" name="workShift" value="10-17" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2.5 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">10-17</div></label>
                         <label class="cursor-pointer"><input type="radio" name="workShift" value="D" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2.5 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">D</div></label>
                         <label class="cursor-pointer"><input type="radio" name="workShift" value="E" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2.5 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">E</div></label>
+                        <label class="cursor-pointer"><input type="radio" name="workShift" value="F" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2.5 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">F</div></label>
                         <label class="cursor-pointer"><input type="radio" name="workShift" value="9-18" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2.5 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">9-18</div></label>
-                        <label class="cursor-pointer"><input type="radio" name="workShift" value="16-17" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2.5 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">16-17</div></label>
                     </div>
                 </div>
 
@@ -259,15 +259,15 @@
                 </div>
 
                 <div class="mt-auto pt-2">
-                    <label class="block text-sm font-medium theme-text-sub mb-2">申報時數 (每日產生時數，以 0.5 為單位，上限 12 小時) <span class="text-[#c95d5d]">*</span></label>
+                    <label class="block text-sm font-medium theme-text-sub mb-2">申報時數 (每日產生時數，以 0.5 為單位，主管版無上限) <span class="text-[#c95d5d]">*</span></label>
                     <div class="flex items-center gap-3">
                         <button type="button" id="hoursMinusBtn" class="flex-shrink-0 w-12 h-12 flex items-center justify-center rounded-xl border theme-input-border bg-white text-[#528a7a] text-2xl font-bold hover:bg-[#eef5f2] active:scale-95 transition-all shadow-sm">−</button>
-                        <input type="number" id="hours" name="hours" step="0.5" min="0.5" max="12" required placeholder="例如: 4.0" value="4" class="w-full text-center border theme-input-border rounded-xl px-4 py-3 outline-none theme-ring theme-input-bg transition-colors text-gray-700 text-lg font-medium shadow-sm">
+                        <input type="number" id="hours" name="hours" step="0.5" min="0.5" required placeholder="例如: 4.0" value="4" class="w-full text-center border theme-input-border rounded-xl px-4 py-3 outline-none theme-ring theme-input-bg transition-colors text-gray-700 text-lg font-medium shadow-sm">
                         <button type="button" id="hoursPlusBtn" class="flex-shrink-0 w-12 h-12 flex items-center justify-center rounded-xl border theme-input-border bg-white text-[#528a7a] text-2xl font-bold hover:bg-[#eef5f2] active:scale-95 transition-all shadow-sm">+</button>
                     </div>
                     <p id="hoursError" class="text-[#c95d5d] text-sm mt-2 hidden font-medium flex items-center">
                         <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        時數格式錯誤！請輸入 0.5 的倍數，且不可超過 12 小時。
+                        時數格式錯誤！請輸入大於 0 的 0.5 倍數。
                     </p>
                     <p id="autoHoursHint" class="hidden text-[#528a7a] text-xs mt-2 font-medium">✓ 已依申報條件自動帶入建議時數，如有需要可手動微調。</p>
                 </div>
@@ -373,22 +373,30 @@
     </div>
 
     <script>
-        // ⚠️ 請務必確認：這兩個網址是否與同仁版連接的是「同一個」後端專案！
-        // 若否，前面討論過的所有後端修改（排隊鎖、時數驗證、員工名冊暫存）都不會套用在主管版上。
-        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw9b4zjW7o2AEA_URJaqbAS_hkzUei5UMNLVyEq0gReVTwM7YKPpJos7KG7j5xky21taQ/exec';
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxWrkeWI3O3o7PJeXCCt2wzf8ywqcjzEiPd6ZTeJ0We_MpokTkEIqmUDNv94O_fTL0HuQ/exec';
         const EMPLOYEE_API_URL = 'https://script.google.com/macros/s/AKfycbxN266G9nOteMtxxHnhhhlodNF1eYEgNS0_9PTj4QziSzOM3RvjiiM3DfMYn0RtUndf/exec';
-        const MAX_HOURS_PER_SUBMIT = 12; // ★ 與同仁版、後端保持一致的單筆時數上限
 
-        // ★★★ 確保只宣告一次全域變數 ★★★
         let adminToken = sessionStorage.getItem('kpiAdminToken') || '';
         let employeeData = {};
         let isEmployeeDataLoaded = false;
         let selectedDatesArray = [];
         let currentExportData = []; 
 
-        // =========================================================================
-        // ★ 新增：網路請求「自動重試」安全網（與同仁版邏輯一致）
-        // =========================================================================
+        function generateRequestId() {
+            if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+                return crypto.randomUUID();
+            }
+            return 'req-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+        }
+
+        function warmupBackend() {
+            fetch(GOOGLE_SCRIPT_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'warmup' })
+            }).catch(() => {});
+        }
+
         async function fetchWithAutoRetry(url, options, config = {}) {
             const maxRetries = config.maxRetries ?? 1;
             const retryDelayMs = config.retryDelayMs ?? 800;
@@ -415,8 +423,8 @@
             throw lastError;
         }
 
-        // ================= 登入驗證機制 =================
         document.addEventListener('DOMContentLoaded', async () => {
+            warmupBackend();
             if (adminToken) {
                 hideLoginOverlay();
                 await initForm();
@@ -475,7 +483,6 @@
             if(catRadio) catRadio.dispatchEvent(new Event('change'));
         }
 
-        // ================= API 與資料載入 =================
         async function loadEmployeeData() {
             try {
                 const response = await fetchWithAutoRetry(`${EMPLOYEE_API_URL}?action=getEmployees`, {});
@@ -489,7 +496,6 @@
             }
         }
 
-        // ================= 日期網格與月份切換 =================
         const monthPicker = document.getElementById('monthPicker');
         const dateContainer = document.getElementById('dateContainer');
 
@@ -521,9 +527,7 @@
             const daysInMonth = new Date(year, month, 0).getDate();
             
             let html = '';
-            for (let i = 0; i < firstDayOfWeek; i++) {
-                html += `<div></div>`;
-            }
+            for (let i = 0; i < firstDayOfWeek; i++) html += `<div></div>`;
 
             for (let i = 1; i <= daysInMonth; i++) {
                 const dateStr = `${year}-${month}-${String(i).padStart(2, '0')}`;
@@ -560,7 +564,6 @@
             document.querySelectorAll('.date-checkbox').forEach(cb => cb.checked = false);
         }
 
-        // ================= 匯出 CSV 視窗控制 =================
         function openExportModal() {
             const today = new Date();
             const yyyy = today.getFullYear();
@@ -593,11 +596,7 @@
                 const response = await fetchWithAutoRetry(GOOGLE_SCRIPT_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ 
-                        action: 'export_csv', 
-                        password: adminToken, 
-                        month: month 
-                    })
+                    body: JSON.stringify({ action: 'export_csv', password: adminToken, month: month })
                 });
                 const result = await response.json();
                 
@@ -621,7 +620,6 @@
                     }
                     
                     document.getElementById('previewCount').textContent = `共 ${currentExportData.length} 筆`;
-                    
                     document.getElementById('previewContainer').classList.remove('hidden');
                     document.getElementById('btnConfirmExport').classList.add('hidden');
                     document.getElementById('btnDownloadCsv').classList.remove('hidden');
@@ -661,7 +659,6 @@
             closeExportModal();
         }
 
-        // ================= Toast 提示系統 =================
         function showToast(message, type = 'success') {
             const container = document.getElementById('toastContainer');
             const toast = document.createElement('div');
@@ -681,15 +678,13 @@
             toast.innerHTML = `${icon} ${message}`;
             
             container.appendChild(toast);
-            
             requestAnimationFrame(() => toast.classList.remove('opacity-0', '-translate-y-4'));
             setTimeout(() => {
                 toast.classList.add('opacity-0', '-translate-y-4');
                 setTimeout(() => toast.remove(), 300);
-            }, 4500); 
+            }, 4500);
         }
 
-        // ================= 快捷鍵列邏輯 (鎖定/還原) =================
         function lockAll() {
             document.querySelectorAll('.lock-btn').forEach(btn => {
                 if (!btn.classList.contains('is-locked')) btn.click();
@@ -749,18 +744,15 @@
             });
         }
 
-        // ================= 其他表單連動邏輯 =================
-        // ★「第二人力」專用：依「班別＋支援機房」自動帶入時數
         const hoursAutoRules = {
             "病房": { "AM": 2, "PM": 2 },
             "ASRCT": { "AM": 3, "PM": 4, "B": 7, "D": 7, "10-12": 1, "10-17": 5 },
             "MR1": { "AM": 2, "PM": 1.5, "B": 3.5, "17-21": 2, "8-21": 5.5, "G": 3.5 }
         };
 
-        // ★ 新增：「第二人力」以外的所有工作類別，依「班別」自動帶入時數
         const generalShiftHoursMap = {
             "AM": 4, "PM": 4, "17-21": 4, "8-21": 4, "B": 8, "D": 8, "G": 4,
-            "10-12": 2, "10-17": 6, "E": 8, "9-18": 7, "16-17": 1
+            "10-12": 2, "10-17": 6, "E": 8, "F": 8, "9-18": 7
         };
 
         const empSearchInput = document.getElementById('empSearch');
@@ -784,11 +776,8 @@
             let matchFound = false;
             for (const [id, empObj] of Object.entries(employeeData)) {
                 let name = "";
-                if(typeof empObj === 'object' && empObj !== null) {
-                    name = empObj.name;
-                } else {
-                    name = empObj;
-                }
+                if(typeof empObj === 'object' && empObj !== null) name = empObj.name;
+                else name = empObj;
 
                 if (name.includes(query) || id.includes(query.toUpperCase())) {
                     matchFound = true;
@@ -818,9 +807,7 @@
         document.addEventListener('click', function(e) {
             if (!empSearchInput.contains(e.target) && !empDropdown.contains(e.target)) {
                 empDropdown.classList.add('hidden');
-                if (empSearchInput.value !== '' && !isEmpValid) {
-                    empError.classList.remove('hidden');
-                }
+                if (empSearchInput.value !== '' && !isEmpValid) empError.classList.remove('hidden');
             }
         });
 
@@ -838,7 +825,6 @@
             isEmpValid = false;
         }
 
-        // ★ 更新：時數即時檢查加入「上限 12 小時」的判斷
         const hoursInput = document.getElementById('hours');
         const hoursError = document.getElementById('hoursError');
         const autoHoursHint = document.getElementById('autoHoursHint');
@@ -846,7 +832,7 @@
 
         hoursInput.addEventListener('input', function() {
             const val = parseFloat(this.value);
-            if (this.value !== '' && (isNaN(val) || val % 0.5 !== 0 || val <= 0 || val > MAX_HOURS_PER_SUBMIT)) {
+            if (this.value !== '' && (isNaN(val) || val % 0.5 !== 0 || val <= 0)) {
                 hoursError.classList.remove('hidden');
                 isHoursValid = false;
             } else {
@@ -863,7 +849,6 @@
             if (isNaN(val)) val = 0;
             val = Math.round((val + delta) * 10) / 10;
             if (val < 0.5) val = 0.5;
-            if (val > MAX_HOURS_PER_SUBMIT) val = MAX_HOURS_PER_SUBMIT; // ★ 新增：上限保護
             hoursInput.value = val;
             hoursInput.dispatchEvent(new Event('input'));
         }
@@ -885,7 +870,6 @@
         document.getElementById('trainingArea').addEventListener('input', enforceUppercase);
         document.getElementById('supportArea').addEventListener('input', enforceUppercase);
 
-        // ★「第二人力」專用時數計算（原有邏輯，維持不變，僅更新提示文字）
         function calculateSecondManpowerHours() {
             if (getSelectedCategory() !== '第二人力 (20點/時)') return;
             const shift = getSelectedShift();
@@ -904,7 +888,6 @@
             hoursInput.dispatchEvent(new Event('input'));
         }
 
-        // ★ 新增：「第二人力」以外的所有類別，依申報班別自動帶入時數
         function applyGeneralShiftHours() {
             const shift = getSelectedShift();
             if (shift && generalShiftHoursMap[shift] !== undefined) {
@@ -917,21 +900,13 @@
             }
         }
 
-        // ★ 新增：統一調度 — 依目前的工作類別，決定要用哪一套時數計算邏輯
         function handleShiftChange() {
-            if (getSelectedCategory() === '第二人力 (20點/時)') {
-                calculateSecondManpowerHours();
-            } else {
-                applyGeneralShiftHours();
-            }
+            if (getSelectedCategory() === '第二人力 (20點/時)') calculateSecondManpowerHours();
+            else applyGeneralShiftHours();
         }
 
-        document.querySelectorAll('input[name="workShift"]').forEach(radio => {
-            radio.addEventListener('change', handleShiftChange);
-        });
-        secondManpowerRadios.forEach(radio => {
-            radio.addEventListener('change', calculateSecondManpowerHours);
-        });
+        document.querySelectorAll('input[name="workShift"]').forEach(radio => radio.addEventListener('change', handleShiftChange));
+        secondManpowerRadios.forEach(radio => radio.addEventListener('change', calculateSecondManpowerHours));
 
         function hideAllSections() {
             Object.values(sections).forEach(sec => {
@@ -975,11 +950,7 @@
                     sections.mobile.querySelectorAll('input[type="radio"]').forEach(r => r.required = true);
                 }
 
-                // ★ 新增：非「第二人力」類別，依目前已選擇的班別重新自動帶入時數
-                if (val !== '第二人力 (20點/時)') {
-                    applyGeneralShiftHours();
-                }
-
+                if (val !== '第二人力 (20點/時)') applyGeneralShiftHours();
                 checkNotesRequired();
             });
         });
@@ -1008,7 +979,6 @@
         }
         document.querySelectorAll('input[name="taskSource"]').forEach(radio => radio.addEventListener('change', checkNotesRequired));
 
-        // ★ 表單重置與鎖定邏輯 (核心修復)
         function resetFormWithLocks() {
             const isNameLocked = document.getElementById('lockNameBtn').classList.contains('is-locked');
             const isDateLocked = document.getElementById('lockDateBtn').classList.contains('is-locked');
@@ -1071,7 +1041,6 @@
             }
         }
 
-        // ================= ★ 軟性防呆 & 批次送出邏輯 =================
         document.getElementById('kpiForm').addEventListener('submit', async function(e) {
             e.preventDefault();
 
@@ -1084,11 +1053,10 @@
             if (selectedDatesArray.length === 0) {
                 return showToast('請在面板上至少勾選一天！', 'error');
             }
-            // ★ 更新：時數驗證加入上限判斷
             if (!isHoursValid || hoursInput.value === '') {
                 hoursInput.focus();
                 document.getElementById('hoursError').classList.remove('hidden');
-                return showToast('申報時數格式有誤，請確認為 0.5 倍數且不超過 12 小時！', 'error');
+                return showToast('申報時數格式有誤，請確認為大於 0 的 0.5 倍數！', 'error');
             }
 
             const submitBtns = document.querySelectorAll('.submit-action-btn');
@@ -1123,6 +1091,7 @@
                     const payload = {
                         action: 'submit',
                         password: adminToken,
+                        requestId: generateRequestId(),
                         data: {
                             workDate: targetDate, 
                             workShift: getSelectedShift(), 
@@ -1139,7 +1108,6 @@
                     };
 
                     try {
-                        // ★ 每一筆批次送出，都套用自動重試機制，降低尖峰時段整批中斷的風險
                         const response = await fetchWithAutoRetry(GOOGLE_SCRIPT_URL, {
                             method: 'POST',
                             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1156,7 +1124,7 @@
                         try {
                             data = JSON.parse(text);
                         } catch (err) {
-                            data = { success: true, hasWarning: false }; 
+                            data = { success: true, hasWarning: false };
                         }
 
                         if (data.success || data.result === "success") {
