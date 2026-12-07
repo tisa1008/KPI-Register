@@ -8,7 +8,7 @@
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap');
     body { font-family: 'Noto Sans TC', sans-serif; scroll-behavior: smooth; }
-    .dynamic-section { transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); overflow: hidden; }
+    .dynamic-section { transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1); overflow: hidden; }
     ::-webkit-scrollbar { width: 8px; }
     ::-webkit-scrollbar-track { background: #f0f4f3; }
     ::-webkit-scrollbar-thumb { background: #b8c9c3; border-radius: 4px; }
@@ -27,9 +27,14 @@
     .spin-icon { animation: spin 1s linear infinite; }
     @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     button:disabled { opacity: 0.7; cursor: not-allowed; }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(-3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .duty-card-enter { animation: fadeSlideIn 0.2s ease-out; }
   </style>
 </head>
-<body class="theme-bg p-4 md:p-8 min-h-screen text-[#4a5568]">
+<body class="theme-bg p-3 md:p-6 min-h-screen text-[#4a5568]">
 
   <datalist id="areaSuggestions">
     <option value="病房(2FR1)"></option>
@@ -61,73 +66,97 @@
     <option value="QC"></option>
   </datalist>
 
-  <div class="max-w-4xl mx-auto theme-card rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-[#eef2f0] overflow-hidden p-6 md:p-10 flex flex-col relative">
-    <div class="absolute top-4 right-6 text-[11px] text-gray-400 font-mono tracking-wider">20261104003版</div>
+  <div class="max-w-5xl mx-auto theme-card rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-[#eef2f0] overflow-hidden p-5 md:p-8 flex flex-col relative">
+    <div class="absolute top-4 right-6 text-[11px] text-gray-400 font-mono tracking-wider">20261207008版</div>
 
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-5 border-b border-gray-100 pb-4 gap-3 mt-4 sm:mt-0">
+    <!-- 頁首 -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 border-b border-gray-100 pb-4 gap-3 mt-4 sm:mt-0">
       <h2 class="text-2xl font-bold theme-text-main tracking-wide">放射師 KPI 申報表</h2>
-      <div class="flex items-center gap-3">
-        <button type="button" id="refreshCacheBtn" onclick="refreshEmployeeCache()" class="hidden flex items-center justify-center text-sm bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold px-4 py-2.5 rounded-xl transition-colors whitespace-nowrap shadow-sm border border-amber-100">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button type="button" id="refreshCacheBtn" onclick="refreshEmployeeCache()" class="hidden flex items-center justify-center text-sm bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold px-4 py-2 rounded-xl transition-colors whitespace-nowrap shadow-sm border border-amber-100">
           清除名冊暫存
         </button>
-        <a href="https://femhmedimage-kpi-admin.netlify.app" id="adminLinkBtn" class="hidden flex items-center justify-center text-sm bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold px-4 py-2.5 rounded-xl transition-colors whitespace-nowrap shadow-sm border border-indigo-100">
+        <a href="https://femhmedimage-kpi-admin.netlify.app" id="adminLinkBtn" class="hidden flex items-center justify-center text-sm bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold px-4 py-2 rounded-xl transition-colors whitespace-nowrap shadow-sm border border-indigo-100">
           切換至主管版
         </a>
-        <button type="button" onclick="openQueryModal()" class="flex items-center justify-center text-sm bg-[#eef5f2] hover:bg-[#dfeee8] text-[#528a7a] font-medium px-4 py-2.5 rounded-xl transition-colors whitespace-nowrap shadow-sm">
+        <a href="https://docs.google.com/spreadsheets/d/1GZQXKmVVjxZptBsVdfr6ogrlPN_OiK3cDQlFOkTMi98/edit?gid=1152390732#gid=1152390732" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center text-sm bg-[#f4f9f7] hover:bg-[#e3efe9] text-[#2d4a41] font-medium px-4 py-2 rounded-xl transition-colors whitespace-nowrap shadow-sm border border-[#d3e3dc]">
+          正式班表 ↗
+        </a>
+        <button type="button" onclick="openQueryModal()" class="flex items-center justify-center text-sm bg-[#eef5f2] hover:bg-[#dfeee8] text-[#528a7a] font-medium px-4 py-2 rounded-xl transition-colors whitespace-nowrap shadow-sm">
           申報紀錄查詢
         </button>
       </div>
     </div>
 
-    <div class="mb-8 p-4 bg-[#f8faf9] rounded-xl border border-[#eef2f0] text-sm text-[#5c7a6f] flex items-start shadow-sm">
+    <!-- 上方公告（字級放大 2px 為 text-base） -->
+    <div class="mb-6 p-4 bg-[#f8faf9] rounded-xl border border-[#eef2f0] text-base text-[#5c7a6f] flex items-start shadow-sm">
       <div class="leading-relaxed w-full">
         <p class="font-medium text-[#2d4a41] mb-1">【常態公告】請確實申報，每月申報截止日為隔月 3 日，請記得於期限內完成登記。</p>
         <p id="dynamicAnnouncement" class="text-orange-600 font-bold hidden mt-2"></p>
       </div>
     </div>
 
-    <form id="kpiForm" class="grid grid-cols-1 lg:grid-cols-2 gap-x-12 gap-y-6 flex-grow">
-      <div class="space-y-6">
+    <!-- 雙欄主表單 -->
+    <form id="kpiForm" class="grid grid-cols-1 lg:grid-cols-2 gap-x-10 gap-y-5 items-start">
+
+      <!-- ==================== 左欄：員工編號、姓名、日期、正式班表、實際申報時段 ==================== -->
+      <div class="space-y-4">
+        <!-- 1. 員工編號 + 姓名 -->
         <div>
-          <label class="block text-sm font-medium theme-text-sub mb-1.5">員工編號 <span class="text-[#c95d5d]">*</span></label>
-          <input type="text" id="empId" name="empId" required placeholder="請輸入 5 碼員編" class="w-full border theme-input-border rounded-xl px-4 py-2.5 outline-none theme-ring theme-input-bg transition-colors font-medium tracking-widest text-lg" />
-          <div id="nameDisplayBox" class="hidden mt-2 p-3 bg-[#eef5f2] theme-text-main rounded-xl border border-[#d3e3dc] flex items-center shadow-sm">
+          <label class="block text-base font-medium theme-text-sub mb-1.5">員工編號 <span class="text-[#c95d5d]">*</span></label>
+          <input type="text" id="empId" name="empId" required placeholder="請輸入 5 碼員編" class="w-full border theme-input-border rounded-xl px-4 py-2 outline-none theme-ring theme-input-bg transition-colors font-medium tracking-widest text-lg" />
+          <div id="nameDisplayBox" class="hidden mt-2 px-3.5 py-2 bg-[#eef5f2] theme-text-main rounded-xl border border-[#d3e3dc] flex items-center shadow-sm text-base">
             <span class="font-medium">姓名：</span><span id="empName" class="ml-1 font-bold text-lg"></span>
           </div>
-          <p id="empError" class="text-[#c95d5d] text-sm mt-2 hidden font-medium">員編錯誤，請重新輸入。</p>
+          <p id="empError" class="text-[#c95d5d] text-sm mt-1.5 hidden font-medium">員編錯誤，請重新輸入。</p>
         </div>
 
+        <!-- 2. 日期（含 昨日 / 當日 快捷鈕） -->
         <div>
-          <label class="block text-sm font-medium theme-text-sub mb-1.5">日期 <span class="text-[#c95d5d]">*</span></label>
+          <label class="block text-base font-medium theme-text-sub mb-1.5">日期 <span class="text-[#c95d5d]">*</span></label>
           <div class="flex items-center gap-2">
-            <input type="date" id="workDate" name="workDate" required class="w-full flex-grow border theme-input-border rounded-xl px-4 py-2.5 outline-none theme-ring theme-input-bg transition-colors text-gray-700" />
-            <button type="button" id="btnToday" onclick="setTodayDate()" class="flex-shrink-0 bg-white border border-[#dce5e2] text-[#528a7a] hover:bg-[#eef5f2] font-medium px-4 py-2.5 rounded-xl transition-colors shadow-sm whitespace-nowrap active:scale-95">當日</button>
+            <input type="date" id="workDate" name="workDate" required class="w-full flex-grow border theme-input-border rounded-xl px-3.5 py-2 outline-none theme-ring theme-input-bg transition-colors text-gray-700 text-base" />
+            <button type="button" id="btnYesterday" onclick="setYesterdayDate()" class="flex-shrink-0 bg-white border border-[#dce5e2] text-[#5c7a6f] hover:bg-[#eef5f2] hover:text-[#2d4a41] font-medium px-3 py-2 rounded-xl transition-colors shadow-sm whitespace-nowrap text-sm active:scale-95">昨日</button>
+            <button type="button" id="btnToday" onclick="setTodayDate()" class="flex-shrink-0 bg-white border border-[#dce5e2] text-[#528a7a] hover:bg-[#eef5f2] font-bold px-3 py-2 rounded-xl transition-colors shadow-sm whitespace-nowrap text-sm active:scale-95">當日</button>
           </div>
         </div>
 
+        <!-- 3. 正式班表（單日即時對照與當日申報狀態，字級放大 2px，不提供審核狀況） -->
         <div>
-          <label class="block text-sm font-medium theme-text-sub mb-2">實際申報時段(非班別) <span class="text-[#c95d5d]">*</span></label>
+          <label class="block text-base font-medium theme-text-sub mb-1.5">正式班表</label>
+          <div id="dailyDutyContainer">
+            <div class="rounded-xl border border-dashed border-[#cfdcd7] bg-[#f8faf9] px-3.5 py-3 text-sm text-[#718d82]">
+              輸入員工編號並選擇日期後，此處將即時顯示當日正式班別與申報狀態。
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. 實際申報時段(非班別) -->
+        <div>
+          <label class="block text-base font-medium theme-text-sub mb-2">實際申報時段(非班別) <span class="text-[#c95d5d]">*</span></label>
           <div class="grid grid-cols-4 gap-2">
-            <label class="cursor-pointer"><input type="radio" name="workShift" value="AM" class="peer sr-only" required><div class="text-center border theme-input-border rounded-xl px-1 py-2.5 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">AM</div></label>
-            <label class="cursor-pointer"><input type="radio" name="workShift" value="PM" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2.5 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">PM</div></label>
-            <label class="cursor-pointer"><input type="radio" name="workShift" value="17-21" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2.5 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">17-21</div></label>
-            <label class="cursor-pointer"><input type="radio" name="workShift" value="8-21" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2.5 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">8-21</div></label>
-            <label class="cursor-pointer"><input type="radio" name="workShift" value="B" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2.5 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">B</div></label>
-            <label class="cursor-pointer"><input type="radio" name="workShift" value="G" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2.5 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">G</div></label>
-            <label class="cursor-pointer"><input type="radio" name="workShift" value="10-12" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2.5 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">10-12</div></label>
-            <label class="cursor-pointer"><input type="radio" name="workShift" value="10-17" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2.5 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">10-17</div></label>
-            <label class="cursor-pointer"><input type="radio" name="workShift" value="D" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2.5 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">D</div></label>
-            <label class="cursor-pointer"><input type="radio" name="workShift" value="E" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2.5 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">E</div></label>
-            <label class="cursor-pointer"><input type="radio" name="workShift" value="9-18" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2.5 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">9-18</div></label>
-            <label class="cursor-pointer"><input type="radio" name="workShift" value="16-17" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2.5 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">16-17</div></label>
+            <label class="cursor-pointer"><input type="radio" name="workShift" value="AM" class="peer sr-only" required><div class="text-center border theme-input-border rounded-xl px-1 py-2 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">AM</div></label>
+            <label class="cursor-pointer"><input type="radio" name="workShift" value="PM" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">PM</div></label>
+            <label class="cursor-pointer"><input type="radio" name="workShift" value="17-21" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">17-21</div></label>
+            <label class="cursor-pointer"><input type="radio" name="workShift" value="8-21" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">8-21</div></label>
+            <label class="cursor-pointer"><input type="radio" name="workShift" value="B" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">B</div></label>
+            <label class="cursor-pointer"><input type="radio" name="workShift" value="G" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">G</div></label>
+            <label class="cursor-pointer"><input type="radio" name="workShift" value="10-12" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">10-12</div></label>
+            <label class="cursor-pointer"><input type="radio" name="workShift" value="10-17" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">10-17</div></label>
+            <label class="cursor-pointer"><input type="radio" name="workShift" value="D" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">D</div></label>
+            <label class="cursor-pointer"><input type="radio" name="workShift" value="E" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">E</div></label>
+            <label class="cursor-pointer"><input type="radio" name="workShift" value="9-18" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">9-18</div></label>
+            <label class="cursor-pointer"><input type="radio" name="workShift" value="16-17" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">16-17</div></label>
           </div>
         </div>
       </div>
 
-      <div class="space-y-6 flex flex-col">
+      <!-- ==================== 右欄：工作類別、請填寫區域、申報時數、其他備註、送出申報按鈕 ==================== -->
+      <div class="space-y-4">
+        <!-- 1. 工作類別 -->
         <div>
-          <label class="block text-sm font-medium theme-text-sub mb-1.5">工作類別 <span class="text-[#c95d5d]">*</span></label>
-          <select id="category" name="category" required class="w-full border theme-input-border rounded-xl px-4 py-2.5 outline-none theme-ring theme-input-bg transition-colors text-gray-700">
+          <label class="block text-base font-medium theme-text-sub mb-1.5">工作類別 <span class="text-[#c95d5d]">*</span></label>
+          <select id="category" name="category" required class="w-full border theme-input-border rounded-xl px-4 py-2.5 outline-none theme-ring theme-input-bg transition-colors text-gray-700 text-base">
             <option value="" disabled selected>請選擇工作類別</option>
             <option value="第二人力 (20點/時)">第二人力 (20點/時)</option>
             <option value="支援 (20點/時)">支援 (20點/時)</option>
@@ -138,25 +167,26 @@
             <option value="臨床教學-在職人員 (5點/時)">臨床教學-在職人員 (5點/時)</option>
             <option value="臨床教學-實習生 (2.5點/時)">臨床教學-實習生 (2.5點/時)</option>
           </select>
-          <div id="categoryDescBox" class="hidden mt-2 p-3 bg-[#fdfbf7] text-[#9c8466] rounded-xl border border-[#f2eadd] text-sm shadow-sm">
+          <div id="categoryDescBox" class="hidden mt-2 px-3.5 py-2.5 bg-[#fdfbf7] text-[#9c8466] rounded-xl border border-[#f2eadd] text-sm shadow-sm">
             <span id="categoryDescText" class="leading-relaxed"></span>
           </div>
         </div>
 
-        <div>
+        <!-- 2. 請填寫區域（依工作類別動態展開） -->
+        <div id="dynamicSectionWrapper">
           <div id="section-training" class="dynamic-section hidden bg-[#f8faf9] p-4 rounded-xl border border-[#eef2f0] shadow-sm">
-            <label class="block text-sm font-medium theme-text-sub mb-1.5">請填寫訓練區域 <span class="text-[#c95d5d]">*</span></label>
-            <input type="text" id="trainingArea" name="trainingArea" list="areaSuggestions" placeholder="輸入區域 (如: 1FR2，可輸入首字快選)" class="w-full border theme-input-border rounded-xl px-4 py-2.5 outline-none theme-ring bg-white" />
+            <label class="block text-base font-medium theme-text-sub mb-1.5">請填寫訓練區域 <span class="text-[#c95d5d]">*</span></label>
+            <input type="text" id="trainingArea" name="trainingArea" list="areaSuggestions" placeholder="輸入區域 (如: 1FR2，可輸入首字快選)" class="w-full border theme-input-border rounded-xl px-3.5 py-2 text-base outline-none theme-ring bg-white" />
           </div>
 
           <div id="section-support" class="dynamic-section hidden bg-[#f8faf9] p-4 rounded-xl border border-[#eef2f0] shadow-sm">
             <div id="supportTextBlock">
-              <label class="block text-sm font-medium theme-text-sub mb-1.5">請填寫支援區域 <span class="text-[#c95d5d]">*</span></label>
-              <input type="text" id="supportArea" list="areaSuggestions" placeholder="輸入區域 (如: 1FR2，可輸入首字快選)" class="w-full border theme-input-border rounded-xl px-4 py-2.5 outline-none theme-ring bg-white" />
+              <label class="block text-base font-medium theme-text-sub mb-1.5">請填寫支援區域 <span class="text-[#c95d5d]">*</span></label>
+              <input type="text" id="supportArea" list="areaSuggestions" placeholder="輸入區域 (如: 1FR2，可輸入首字快選)" class="w-full border theme-input-border rounded-xl px-3.5 py-2 text-base outline-none theme-ring bg-white" />
             </div>
             <div id="secondManpowerBlock" class="hidden">
-              <label class="block text-sm font-medium theme-text-sub mb-2">請選擇支援機房 <span class="text-[#c95d5d]">*</span></label>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <label class="block text-base font-medium theme-text-sub mb-1.5">請選擇支援機房 <span class="text-[#c95d5d]">*</span></label>
+              <div class="grid grid-cols-4 gap-2">
                 <label class="cursor-pointer"><input type="radio" name="secondManpowerArea" value="ASRCT" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-2 py-2 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors">ASRCT</div></label>
                 <label class="cursor-pointer"><input type="radio" name="secondManpowerArea" value="MR1" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-2 py-2 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors">MR1</div></label>
                 <label class="cursor-pointer"><input type="radio" name="secondManpowerArea" value="病房" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-2 py-2 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors">病房</div></label>
@@ -166,16 +196,16 @@
           </div>
 
           <div id="section-official" class="dynamic-section hidden bg-[#f8faf9] p-4 rounded-xl border border-[#eef2f0] shadow-sm">
-            <label class="block text-sm font-medium theme-text-sub mb-3">任務來源 <span class="text-[#c95d5d]">*</span></label>
-            <div class="flex space-x-8">
+            <label class="block text-base font-medium theme-text-sub mb-2">任務來源 <span class="text-[#c95d5d]">*</span></label>
+            <div class="flex space-x-8 text-base">
               <label class="flex items-center cursor-pointer group"><input type="radio" name="taskSource" value="主管指派" class="w-4 h-4 text-[#528a7a] focus:ring-[#528a7a] border-gray-300"><span class="ml-2 theme-text-main group-hover:text-[#528a7a] transition-colors">主管指派</span></label>
               <label class="flex items-center cursor-pointer group"><input type="radio" name="taskSource" value="自行申請" class="w-4 h-4 text-[#528a7a] focus:ring-[#528a7a] border-gray-300"><span class="ml-2 theme-text-main group-hover:text-[#528a7a] transition-colors">自行申請</span></label>
             </div>
           </div>
 
           <div id="section-mobile" class="dynamic-section hidden bg-[#f8faf9] p-4 rounded-xl border border-[#eef2f0] shadow-sm">
-            <label class="block text-sm font-medium theme-text-sub mb-3">機動班別 <span class="text-[#c95d5d]">*</span></label>
-            <div class="flex space-x-8">
+            <label class="block text-base font-medium theme-text-sub mb-2">機動班別 <span class="text-[#c95d5d]">*</span></label>
+            <div class="flex space-x-8 text-base">
               <label class="flex items-center cursor-pointer group"><input type="radio" name="shift" value="白班" class="w-4 h-4 text-[#528a7a] focus:ring-[#528a7a] border-gray-300"><span class="ml-2 theme-text-main group-hover:text-[#528a7a] transition-colors">白班</span></label>
               <label class="flex items-center cursor-pointer group"><input type="radio" name="shift" value="小夜" class="w-4 h-4 text-[#528a7a] focus:ring-[#528a7a] border-gray-300"><span class="ml-2 theme-text-main group-hover:text-[#528a7a] transition-colors">小夜</span></label>
               <label class="flex items-center cursor-pointer group"><input type="radio" name="shift" value="大夜" class="w-4 h-4 text-[#528a7a] focus:ring-[#528a7a] border-gray-300"><span class="ml-2 theme-text-main group-hover:text-[#528a7a] transition-colors">大夜</span></label>
@@ -183,32 +213,35 @@
           </div>
         </div>
 
-        <div class="mt-auto pt-2">
-          <label class="block text-sm font-medium theme-text-sub mb-1.5">申報時數 (請以 0.5 為單位，上限 12 小時) <span class="text-[#c95d5d]">*</span></label>
+        <!-- 3. 申報時數 -->
+        <div>
+          <label class="block text-base font-medium theme-text-sub mb-1.5">申報時數 (請以 0.5 為單位，上限 12 小時) <span class="text-[#c95d5d]">*</span></label>
           <div class="flex items-center gap-2">
             <button type="button" id="hoursMinusBtn" class="flex-shrink-0 w-11 h-11 flex items-center justify-center rounded-xl border theme-input-border bg-white text-[#528a7a] text-xl font-bold hover:bg-[#eef5f2] active:scale-95 transition-all shadow-sm">−</button>
-            <input type="number" id="hours" name="hours" step="0.5" min="0.5" max="12" required placeholder="例如: 0.5, 1.0" value="4" class="w-full text-center border theme-input-border rounded-xl px-4 py-2.5 outline-none theme-ring theme-input-bg transition-colors text-gray-700 shadow-sm" />
+            <input type="number" id="hours" name="hours" step="0.5" min="0.5" max="12" required placeholder="例如: 0.5, 1.0" value="4" class="w-full text-center border theme-input-border rounded-xl px-4 py-2.5 outline-none theme-ring theme-input-bg transition-colors text-gray-700 text-lg font-bold shadow-sm" />
             <button type="button" id="hoursPlusBtn" class="flex-shrink-0 w-11 h-11 flex items-center justify-center rounded-xl border theme-input-border bg-white text-[#528a7a] text-xl font-bold hover:bg-[#eef5f2] active:scale-95 transition-all shadow-sm">+</button>
           </div>
-          <p id="hoursError" class="text-[#c95d5d] text-sm mt-2 hidden font-medium">時數格式錯誤！請輸入 0.5 的倍數，且不可超過 12 小時。</p>
-          <p id="autoHoursHint" class="hidden text-[#528a7a] text-xs mt-2 font-medium">✓ 已依「申報時段」自動帶入建議時數，如有需要仍可手動調整。</p>
+          <p id="hoursError" class="text-[#c95d5d] text-sm mt-1.5 hidden font-medium">時數格式錯誤！請輸入 0.5 的倍數，且不可超過 12 小時。</p>
+          <p id="autoHoursHint" class="hidden text-[#528a7a] text-sm mt-1.5 font-medium">✓ 已依「申報時段」自動帶入建議時數，如有需要仍可手動調整。</p>
         </div>
-      </div>
 
-      <div class="lg:col-span-2 border-t border-gray-100 pt-6 mt-2">
-        <div class="mb-6">
-          <label class="block text-sm font-medium theme-text-sub mb-1.5">
-            其他備註 <span id="notesOptionalText" class="text-gray-400 text-xs ml-1 font-normal">(選填)</span>
+        <!-- 4. 其他備註 -->
+        <div>
+          <label class="block text-base font-medium theme-text-sub mb-1.5">
+            其他備註 <span id="notesOptionalText" class="text-gray-400 text-sm ml-1 font-normal">(選填)</span>
             <span id="notesRequiredStar" class="text-[#c95d5d] hidden">*</span>
           </label>
-          <textarea id="notes" name="notes" rows="2" class="w-full border theme-input-border rounded-xl px-4 py-3 outline-none theme-ring theme-input-bg transition-colors resize-none shadow-sm" placeholder="若有其他說明請填寫於此..."></textarea>
+          <textarea id="notes" name="notes" rows="2" class="w-full border theme-input-border rounded-xl px-3.5 py-2.5 outline-none theme-ring theme-input-bg transition-colors resize-none shadow-sm text-base" placeholder="若有其他說明請填寫於此..."></textarea>
         </div>
-        <div class="flex justify-center">
-          <button type="submit" id="submitBtn" class="w-full max-w-md theme-primary text-white font-bold py-3.5 px-4 rounded-xl theme-primary-hover transition duration-300 shadow-md tracking-wide text-lg flex items-center justify-center">
+
+        <!-- 5. 送出申報按鈕 -->
+        <div class="pt-1">
+          <button type="submit" id="submitBtn" class="w-full theme-primary text-white font-bold py-3.5 px-4 rounded-xl theme-primary-hover transition duration-300 shadow-md tracking-wide text-lg flex items-center justify-center">
             送出申報
           </button>
         </div>
       </div>
+
     </form>
   </div>
 
@@ -256,7 +289,7 @@
   </div>
 
   <script>
-    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwyofDsVN4dPpSdm9eo3gO3YIVigveo41q45V3zVBDke741-hXJiTL1YBeR23f9gJmn_w/exec';
+    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxWrkeWI3O3o7PJeXCCt2wzf8ywqcjzEiPd6ZTeJ0We_MpokTkEIqmUDNv94O_fTL0HuQ/exec';
     const EMPLOYEE_API_URL = 'https://script.google.com/macros/s/AKfycbwJoKEynFyNUCYCM8BPRvFBrG87ASNciYH6UGB01KVS_3zK5ZTL1z_lzwPaslfxmZdF/exec';
     const MAX_HOURS_PER_SUBMIT = 12;
 
@@ -266,9 +299,25 @@
     }
 
     function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, function(ch) {
+      return String(str ?? '').replace(/[&<>"']/g, function(ch) {
         return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
       });
+    }
+
+    function getWeekdayZh(dateStr) {
+      const days = ['日', '一', '二', '三', '四', '五', '六'];
+      return days[new Date(dateStr + 'T00:00:00').getDay()];
+    }
+
+    function getTaipeiNow() {
+      return new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Taipei' }));
+    }
+
+    function formatDateYMD(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
     }
 
     async function fetchWithAutoRetry(url, options, config = {}) {
@@ -295,12 +344,12 @@
 
     function setDateRestrictions() {
       const dateInput = document.getElementById('workDate');
-      const t = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Taipei' }));
+      const t = getTaipeiNow();
       const y = t.getFullYear();
       const m = t.getMonth();
       const d = t.getDate();
 
-      dateInput.max = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      dateInput.max = formatDateYMD(t);
 
       const DEADLINE_DAY = 3;
       const minDate = (d > DEADLINE_DAY) ? new Date(y, m, 1) : new Date(y, m - 1, 1);
@@ -315,11 +364,22 @@
     }
 
     function setTodayDate() {
-      const t = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Taipei' }));
-      const y = t.getFullYear();
-      const m = String(t.getMonth() + 1).padStart(2, '0');
-      const d = String(t.getDate()).padStart(2, '0');
-      document.getElementById('workDate').value = `${y}-${m}-${d}`;
+      const t = getTaipeiNow();
+      document.getElementById('workDate').value = formatDateYMD(t);
+      triggerDailyDutyLookup();
+    }
+
+    function setYesterdayDate() {
+      const dateInput = document.getElementById('workDate');
+      const t = getTaipeiNow();
+      t.setDate(t.getDate() - 1);
+      const yesterdayStr = formatDateYMD(t);
+      if (dateInput.min && yesterdayStr < dateInput.min) {
+        alert(`昨日（${yesterdayStr}）已超過隔月 3 日申報期限，無法選取。`);
+        return;
+      }
+      dateInput.value = yesterdayStr;
+      triggerDailyDutyLookup();
     }
 
     let employeeData = {};
@@ -341,7 +401,6 @@
       }
     }
 
-    // 維持原版：只抓 announcement
     async function loadConfig() {
       try {
         const response = await fetchWithAutoRetry(GOOGLE_SCRIPT_URL, {
@@ -358,6 +417,137 @@
       } catch (error) {
         console.warn('公告載入失敗', error);
       }
+    }
+
+    // ==================== 核心功能：單日正式班表與當日申報狀態查詢 ====================
+    let lookupSeq = 0;
+
+    function resetDutyPlaceholder() {
+      const container = document.getElementById('dailyDutyContainer');
+      container.innerHTML = `
+        <div class="rounded-xl border border-dashed border-[#cfdcd7] bg-[#f8faf9] px-3.5 py-3 text-sm text-[#718d82]">
+          輸入員工編號並選擇日期後，此處將即時顯示當日正式班別與申報狀態。
+        </div>`;
+    }
+
+    async function triggerDailyDutyLookup() {
+      const container = document.getElementById('dailyDutyContainer');
+      const empId = document.getElementById('empId').value.trim().toUpperCase();
+      const workDate = document.getElementById('workDate').value;
+
+      if (!isEmpValid || !workDate) {
+        resetDutyPlaceholder();
+        return;
+      }
+
+      const empName = employeeData[empId]?.name || '';
+      const currentSeq = ++lookupSeq;
+
+      container.innerHTML = `
+        <div class="px-3.5 py-3 rounded-xl border border-[#e4eee9] bg-[#f8faf9] text-sm text-[#5c7a6f] flex items-center gap-2">
+          <span class="inline-block w-4 h-4 border-2 border-[#528a7a] border-t-transparent rounded-full animate-spin"></span>
+          <span>正在查詢 ${workDate.slice(5)} 正式班表與申報狀態...</span>
+        </div>`;
+
+      try {
+        const response = await fetchWithAutoRetry(GOOGLE_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'get_day_duty',
+            empId,
+            empName,
+            workDate
+          })
+        }, { maxRetries: 1 });
+
+        const result = await response.json();
+        if (currentSeq !== lookupSeq) return;
+
+        if (!result.success) {
+          container.innerHTML = `
+            <div class="px-3.5 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-600">
+              ℹ️ 暫時無法取得該日班表對照，您仍可直接填寫並送出申報。
+            </div>`;
+          return;
+        }
+
+        renderDailyDutyCard(workDate, result.roster || null, result.submissions || []);
+      } catch (err) {
+        if (currentSeq !== lookupSeq) return;
+        container.innerHTML = `
+          <div class="px-3.5 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-600">
+            ℹ️ 班表連線逾時，您仍可直接填寫並送出申報。
+          </div>`;
+      }
+    }
+
+    function renderDailyDutyCard(workDate, rosterInfo, dayRecords) {
+      const container = document.getElementById('dailyDutyContainer');
+      const wd = getWeekdayZh(workDate);
+      const shortDate = `${workDate.slice(5)} (${wd})`;
+
+      const shiftStr = rosterInfo?.shift?.trim() || '';
+      const areaStr = rosterInfo?.area?.trim() || '';
+
+      // 半日休假不提醒（排除 AM OFF / PM OFF 後，僅針對整日休假亮紅燈）
+      const isPartialOff = rosterInfo && (shiftStr.includes('PM OFF') || shiftStr.includes('AM OFF'));
+      const isOff = rosterInfo && !isPartialOff && (/^(休|例|國|OFF)$/.test(shiftStr) || shiftStr.includes('(OFF)') || shiftStr.includes('公假') || areaStr === 'OFF');
+
+      let cardStyle = 'bg-[#f4f9f7] border-[#d3e3dc] text-[#2d4a41]';
+      let bodyHtml = '';
+
+      if (!rosterInfo) {
+        cardStyle = 'bg-slate-50 border-slate-200 text-slate-700';
+        bodyHtml = `<div class="text-sm text-slate-600">ℹ️ ${shortDate} 尚無班表資料（可能尚未匯入），仍可正常申報。</div>`;
+      } else if (isOff) {
+        cardStyle = 'bg-rose-50 border-rose-200 text-rose-900';
+        bodyHtml = `
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-sm font-bold text-rose-800">🚨 ${shortDate} 班表休假/OFF</span>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-sm font-bold px-2.5 py-0.5 rounded-lg bg-white border border-rose-200 text-rose-700">${escapeHtml(shiftStr)}</span>
+              ${areaStr ? `<span class="text-sm font-bold px-2.5 py-0.5 rounded-lg bg-rose-600 text-white whitespace-pre-line">${escapeHtml(areaStr)}</span>` : ''}
+            </div>
+          </div>
+          <p class="text-[13px] text-rose-700 mt-1.5 font-medium">提醒：若非臨時調班或公出，休假日請勿申報常規點值。</p>`;
+      } else {
+        bodyHtml = `
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-sm font-bold text-[#2d4a41]">📅 ${shortDate} Duty</span>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-sm font-bold px-2.5 py-0.5 rounded-lg bg-white border border-[#d3e3dc] text-[#2d4a41]">班別：${escapeHtml(shiftStr)}</span>
+              ${areaStr ? `<span class="text-sm font-bold px-2.5 py-0.5 rounded-lg bg-[#528a7a] text-white whitespace-pre-line">區域：${escapeHtml(areaStr)}</span>` : ''}
+            </div>
+          </div>`;
+      }
+
+      // 當日申報狀況（不顯示審核狀況）
+      let statusFooterHtml = '';
+      if (dayRecords.length === 0) {
+        statusFooterHtml = `
+          <div class="mt-2.5 pt-2 border-t border-black/5 flex items-center justify-between text-sm">
+            <span class="text-[#5c7a6f]">當日申報狀態：</span>
+            <span class="font-bold text-[#528a7a]">✓ 尚無申報紀錄</span>
+          </div>`;
+      } else {
+        const itemsList = dayRecords.map(rec => {
+          const shortCat = String(rec.category || '').split(' ')[0];
+          return `<div class="text-[13px] font-bold text-blue-800">• ${escapeHtml(rec.workShift)}｜${escapeHtml(shortCat)} (${escapeHtml(rec.hours)} hr)</div>`;
+        }).join('');
+
+        statusFooterHtml = `
+          <div class="mt-2.5 pt-2 border-t border-black/10 space-y-1">
+            <div class="text-[13px] font-bold text-blue-900">💡 當日已有 ${dayRecords.length} 筆申報紀錄（留意勿重複）：</div>
+            ${itemsList}
+          </div>`;
+      }
+
+      container.innerHTML = `
+        <div class="duty-card-enter p-3.5 rounded-xl border ${cardStyle} shadow-sm">
+          ${bodyHtml}
+          ${statusFooterHtml}
+        </div>`;
     }
 
     document.addEventListener('DOMContentLoaded', async () => {
@@ -380,7 +570,7 @@
     const hoursAutoRules = {
       '病房': { 'AM': 2, 'PM': 2 },
       'ASRCT': { 'AM': 3, 'PM': 4, 'B': 7, 'D': 7, '10-12': 1, '10-17': 5 },
-      'MR1': { 'AM': 2, 'PM': 1.5, 'B': 3.5, '17-21': 2, '8-21': 5.5, 'G': 3.5 }
+      'MR1': { 'AM': 2, 'PM': 1.5, 'B': 3.5, 'D': 3.5, '17-21': 2, '8-21': 5.5, 'G': 3.5 }
     };
 
     const generalShiftHoursMap = {
@@ -412,6 +602,7 @@
         nameDisplayBox.classList.add('hidden');
         empError.classList.add('hidden');
         isEmpValid = false;
+        triggerDailyDutyLookup();
         return;
       }
 
@@ -425,7 +616,10 @@
         empError.classList.remove('hidden');
         isEmpValid = false;
       }
+      triggerDailyDutyLookup();
     });
+
+    document.getElementById('workDate').addEventListener('change', triggerDailyDutyLookup);
 
     async function refreshEmployeeCache() {
       const pwd = prompt('請輸入主管密碼以執行「清除員工名冊暫存」：');
@@ -599,10 +793,6 @@
         if (radio.checked && radio.value === '自行申請') isSelfApplied = true;
       });
 
-      // 規則優先順序：
-      // 1) 臨床教學-在職人員：必填，提醒「填寫訓練人員姓名或外訓人員」
-      // 2) 臨床受訓：必填，提醒「填寫教學放射師姓名」
-      // 3) 公務 + 自行申請：必填（原規則）
       if (category === '臨床教學-在職人員 (5點/時)') {
         notesInput.required = true;
         document.getElementById('notesRequiredStar').classList.remove('hidden');
@@ -650,6 +840,7 @@
         isEmpValid = false;
         adminLinkBtn.classList.add('hidden');
         refreshCacheBtn.classList.add('hidden');
+        resetDutyPlaceholder();
       }
     }
 
@@ -663,13 +854,13 @@
       }
 
       const formData = new FormData(this);
-      if (!formData.get('workDate')) return alert('請點擊「當日」按鈕或手動選擇申報日期！');
+      if (!formData.get('workDate')) return alert('請點擊「當日 / 昨日」按鈕或手動選擇申報日期！');
 
       const hoursVal = parseFloat(hoursInput.value);
       if (isNaN(hoursVal) || hoursVal <= 0) return alert('請輸入有效的申報時數！');
       if (hoursVal % 0.5 !== 0) return alert('申報時數請以 0.5 為單位！');
       if (hoursVal > MAX_HOURS_PER_SUBMIT) return alert(`單筆申報時數不可超過 ${MAX_HOURS_PER_SUBMIT} 小時！`);
-      if (!getSelectedShift()) return alert('請選擇申報班別！');
+      if (!getSelectedShift()) return alert('請選擇申報時段！');
 
       const categoryValue = formData.get('category');
       let supportAreaValue = '';
@@ -907,7 +1098,6 @@ function printAsPdf() {
               ? 'background-color:#fffbeb;border-bottom:1px solid #eef2f0;'
               : 'border-bottom:1px solid #eef2f0;';
 
-            // 修正：同時支援多種可能欄位名稱（含中文鍵名「審核」）
             const reviewRaw =
               item.review ??
               item.audit ??
