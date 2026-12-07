@@ -7,13 +7,13 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap');
-        body { font-family: 'Noto Sans TC', sans-serif; scroll-behavior: smooth; }
-        .dynamic-section { transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); overflow: hidden; }
-        ::-webkit-scrollbar { width: 8px; }
+        body { font-family: 'Noto Sans TC', sans-serif; scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+        .dynamic-section { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); overflow: hidden; }
+        ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: #f0f4f3; }
         ::-webkit-scrollbar-thumb { background: #b8c9c3; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #96adA5; }
-        
+        ::-webkit-scrollbar-thumb:hover { background: #96ada5; }
+
         .theme-bg { background-color: #f0f4f3; }
         .theme-card { background-color: #ffffff; }
         .theme-text-main { color: #2d4a41; }
@@ -35,178 +35,206 @@
             background-color: #528a7a; color: white; border-color: #528a7a; box-shadow: 0 2px 4px rgba(82, 138, 122, 0.3);
         }
         .blur-sm { filter: blur(4px); }
+
+        /* 圖形密碼鎖樣式 (2-5-8-6-9) */
+        #patternPad { touch-action: none; user-select: none; -webkit-user-select: none; }
+        .pattern-dot { width: 56px; height: 56px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; position: relative; z-index: 10; }
+        .pattern-dot-inner { width: 18px; height: 18px; border-radius: 9999px; background-color: #cbd5e1; border: 3px solid #fff; box-shadow: 0 0 0 2px #dce5e2; transition: all 0.15s ease; }
+        .pattern-dot.active .pattern-dot-inner { background-color: #528a7a; box-shadow: 0 0 0 6px rgba(82,138,122,0.22); transform: scale(1.2); }
+        .pattern-dot.error .pattern-dot-inner { background-color: #e11d48; box-shadow: 0 0 0 6px rgba(225,29,72,0.22); }
+        @keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-8px)} 40%,80%{transform:translateX(8px)} }
+        .animate-shake { animation: shake 0.35s ease; }
     </style>
 </head>
-<body class="theme-bg p-4 md:p-8 min-h-screen text-[#4a5568] relative">
+<body class="theme-bg p-2.5 md:p-4 lg:p-5 min-h-screen text-[#4a5568] relative">
 
-    <!-- ★ 前端大門：登入遮罩 -->
-    <div id="loginOverlay" class="fixed inset-0 bg-[#f0f4f3] z-[100] flex items-center justify-center transition-opacity duration-300">
-        <div class="bg-white p-8 md:p-10 rounded-3xl shadow-2xl max-w-sm w-full border border-[#dce5e2] text-center">
-            <div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-[#eef5f2] mb-6">
-                <svg class="h-8 w-8 text-[#528a7a]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+    <!-- ★ 前端大門：圖形密碼鎖遮罩 (2-5-8-6-9) -->
+    <div id="loginOverlay" class="fixed inset-0 bg-[#f0f4f3]/95 backdrop-blur-md z-[100] flex items-center justify-center p-4 transition-opacity duration-300">
+        <div id="loginCard" class="bg-white p-7 sm:p-8 rounded-3xl shadow-2xl max-w-sm w-full border border-[#dce5e2] text-center">
+            <div class="mx-auto flex items-center justify-center h-14 w-14 rounded-2xl bg-[#eef5f2] mb-4">
+                <svg class="h-7 w-7 text-[#528a7a]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
             </div>
-            <h2 class="text-2xl font-bold theme-text-main mb-2">主管系統登入</h2>
-            <p class="text-sm text-gray-500 mb-8">請輸入管理員密碼以解鎖批次作業權限</p>
-            
-            <form id="loginForm" onsubmit="verifyLogin(event)">
-                <input type="password" id="adminPasswordInput" required placeholder="請輸入密碼" 
-                       class="w-full border theme-input-border rounded-xl px-4 py-3 outline-none theme-ring bg-gray-50 text-center text-lg tracking-widest mb-6">
-                <button type="submit" id="loginBtn" class="w-full theme-primary text-white font-bold py-3.5 rounded-xl theme-primary-hover transition duration-300 shadow-md">
-                    驗證並進入系統
-                </button>
-            </form>
-            <p id="loginError" class="text-[#c95d5d] text-sm mt-4 hidden font-medium">密碼錯誤，請重新輸入</p>
+            <h2 class="text-xl font-bold theme-text-main">主管批次系統登入</h2>
+            <p class="text-xs text-[#5c7a6f] mt-1 mb-5">請滑動繪製解鎖圖形以進入批次作業</p>
+
+            <div id="patternPad" class="relative mx-auto w-[240px] h-[240px] grid grid-cols-3 grid-rows-3 place-items-center bg-[#f8faf9] rounded-2xl border border-[#e4eee9] p-3">
+                <svg id="patternSvg" class="absolute inset-0 w-full h-full pointer-events-none z-0"></svg>
+                <div class="pattern-dot" data-id="1"><div class="pattern-dot-inner"></div></div>
+                <div class="pattern-dot" data-id="2"><div class="pattern-dot-inner"></div></div>
+                <div class="pattern-dot" data-id="3"><div class="pattern-dot-inner"></div></div>
+                <div class="pattern-dot" data-id="4"><div class="pattern-dot-inner"></div></div>
+                <div class="pattern-dot" data-id="5"><div class="pattern-dot-inner"></div></div>
+                <div class="pattern-dot" data-id="6"><div class="pattern-dot-inner"></div></div>
+                <div class="pattern-dot" data-id="7"><div class="pattern-dot-inner"></div></div>
+                <div class="pattern-dot" data-id="8"><div class="pattern-dot-inner"></div></div>
+                <div class="pattern-dot" data-id="9"><div class="pattern-dot-inner"></div></div>
+            </div>
+            <p id="patternError" class="text-rose-600 text-xs font-bold mt-4 min-h-[18px]"></p>
         </div>
     </div>
 
     <!-- Toast 提示容器 -->
     <div id="toastContainer" class="fixed top-5 left-1/2 transform -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- 主頁面容器 (登入前預設模糊隱藏) -->
-    <div id="mainContent" class="max-w-5xl mx-auto theme-card rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-[#eef2f0] overflow-hidden p-6 md:p-8 lg:p-10 flex flex-col blur-sm opacity-50 pointer-events-none transition-all duration-500 relative">
-        
-        <div class="absolute top-4 right-6 text-[11px] text-gray-400 font-mono tracking-wider">
-            20261104005版
-        </div>
+    <!-- 主頁面容器（寬螢幕三欄一屏設計） -->
+    <div id="mainContent" class="max-w-[1440px] mx-auto theme-card rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-[#eef2f0] overflow-hidden p-4 md:p-6 flex flex-col blur-sm opacity-50 pointer-events-none transition-all duration-300 relative">
 
-        <!-- 標題列與頂部操作區 -->
-        <div class="flex flex-col xl:flex-row xl:items-center justify-between mb-8 gap-4 border-b border-gray-100 pb-5 mt-4 sm:mt-0">
-            <h2 class="text-2xl font-bold theme-text-main tracking-wide flex items-center whitespace-nowrap">
-                放射師 KPI 申報表 
-                <span class="text-xs font-medium text-[#528a7a] bg-[#eef5f2] px-2 py-1 rounded-md ml-3 border border-[#d3e3dc]">主管批次版</span>
-            </h2>
-            
+        <!-- 標題列與頂部操作區（精簡單列） -->
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between mb-4 gap-3 border-b border-gray-100 pb-3.5">
+            <div class="flex items-center flex-wrap gap-2">
+                <h2 class="text-xl md:text-2xl font-bold theme-text-main tracking-wide flex items-center whitespace-nowrap">
+                    放射師 KPI 申報表
+                    <span class="text-xs font-medium text-[#528a7a] bg-[#eef5f2] px-2.5 py-0.5 rounded-md ml-2.5 border border-[#d3e3dc]">主管批次版</span>
+                </h2>
+                <span class="text-[11px] text-gray-400 font-mono tracking-wider ml-1">20261207006版</span>
+            </div>
+
             <!-- 右側操作區群組 -->
-            <div class="flex flex-wrap items-center xl:justify-end gap-3 w-full">
-                <!-- 快捷操作列 -->
+            <div class="flex flex-wrap items-center xl:justify-end gap-2">
+                <!-- 快捷鎖定操作列 -->
                 <div class="flex items-center bg-gray-50 p-1 rounded-xl border border-gray-200">
-                    <button type="button" onclick="lockAll()" class="text-xs font-medium text-gray-600 hover:text-[#d97706] hover:bg-[#fef3c7] px-2.5 py-1.5 rounded-lg transition flex items-center">
+                    <button type="button" onclick="lockAll()" class="text-xs font-medium text-gray-600 hover:text-[#d97706] hover:bg-[#fef3c7] px-2 py-1 rounded-lg transition flex items-center">
                         <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>全鎖定
                     </button>
-                    <div class="w-px h-3 bg-gray-300 mx-1"></div>
-                    <button type="button" onclick="unlockAll()" class="text-xs font-medium text-gray-600 hover:text-[#528a7a] hover:bg-[#eef5f2] px-2.5 py-1.5 rounded-lg transition flex items-center">
+                    <div class="w-px h-3 bg-gray-300 mx-0.5"></div>
+                    <button type="button" onclick="unlockAll()" class="text-xs font-medium text-gray-600 hover:text-[#528a7a] hover:bg-[#eef5f2] px-2 py-1 rounded-lg transition flex items-center">
                         <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"></path></svg>全解鎖
                     </button>
-                    <div class="w-px h-3 bg-gray-300 mx-1"></div>
-                    <button type="button" onclick="hardReset()" class="text-xs font-medium text-gray-600 hover:text-red-600 hover:bg-red-50 px-2.5 py-1.5 rounded-lg transition flex items-center">
+                    <div class="w-px h-3 bg-gray-300 mx-0.5"></div>
+                    <button type="button" onclick="hardReset()" class="text-xs font-medium text-gray-600 hover:text-red-600 hover:bg-red-50 px-2 py-1 rounded-lg transition flex items-center">
                         <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>還原初始
                     </button>
                 </div>
 
-                <!-- 返回同仁版按鈕 -->
-                <a href="https://femhmedimage-kpi-register.netlify.app" 
-                   class="flex items-center text-sm bg-white border border-[#d3e3dc] hover:bg-gray-50 text-gray-600 font-medium px-4 py-2 rounded-xl transition-colors whitespace-nowrap shadow-sm">
-                    <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                <!-- 返回同仁版 -->
+                <a href="https://femhmedimage-kpi-register.netlify.app"
+                   class="flex items-center text-xs md:text-sm bg-white border border-[#d3e3dc] hover:bg-gray-50 text-gray-600 font-medium px-3 py-1.5 rounded-xl transition-colors whitespace-nowrap shadow-sm">
+                    <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
                     回同仁版
                 </a>
 
-                <!-- 匯出結算 CSV 按鈕 -->
-                <button type="button" onclick="openExportModal()" 
-                   class="flex items-center text-sm bg-purple-50 border border-purple-200 hover:bg-purple-100 text-purple-700 font-medium px-3 py-2 rounded-xl transition-colors whitespace-nowrap shadow-sm">
-                    <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                <!-- 進入審核版連結 -->
+                <a href="https://femhmedimage-kpi-review.netlify.app" target="_blank" rel="noopener noreferrer"
+                   class="flex items-center text-xs md:text-sm bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-emerald-700 font-bold px-3 py-1.5 rounded-xl transition-colors whitespace-nowrap shadow-sm">
+                    審核版 ↗
+                </a>
+
+                <!-- 匯出結算 CSV -->
+                <button type="button" onclick="openExportModal()"
+                   class="flex items-center text-xs md:text-sm bg-purple-50 border border-purple-200 hover:bg-purple-100 text-purple-700 font-medium px-3 py-1.5 rounded-xl transition-colors whitespace-nowrap shadow-sm">
+                    <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                     匯出結算
                 </button>
 
-                <a href="https://docs.google.com/spreadsheets/d/1zovYPNEcsDwoHik_wMdAnaQzWXdcieJY2QsmAtDBlT4/edit?usp=sharing" target="_blank" 
-                   class="flex items-center text-sm bg-white border border-[#d3e3dc] hover:bg-gray-50 text-gray-600 font-medium px-3 py-2 rounded-xl transition-colors whitespace-nowrap shadow-sm">
-                    <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                <!-- 總表 -->
+                <a href="https://docs.google.com/spreadsheets/d/1zovYPNEcsDwoHik_wMdAnaQzWXdcieJY2QsmAtDBlT4/edit?usp=sharing" target="_blank" rel="noopener noreferrer"
+                   class="flex items-center text-xs md:text-sm bg-white border border-[#d3e3dc] hover:bg-gray-50 text-gray-600 font-medium px-3 py-1.5 rounded-xl transition-colors whitespace-nowrap shadow-sm">
+                    <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
                     總表
                 </a>
-                
-                <button type="submit" form="kpiForm" class="submit-action-btn theme-primary text-white text-sm font-bold px-4 py-2 rounded-xl theme-primary-hover transition duration-300 shadow-sm tracking-wide flex items-center">
-                    <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
-                    送出申報
+
+                <!-- 重新鎖定按鈕 ＋ 5分鐘閒置倒數計時器 -->
+                <button type="button" id="idleLockBtn" onclick="lockSystem(false)" title="點擊立即鎖定（閒置 5 分鐘將自動鎖定）"
+                   class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-200 text-xs md:text-sm font-mono font-bold transition">
+                    <span>🔒</span>
+                    <span id="idleCountdownText" class="tabular-nums">05:00</span>
                 </button>
             </div>
         </div>
 
-        <form id="kpiForm" class="grid grid-cols-1 lg:grid-cols-2 gap-x-12 gap-y-6 flex-grow">
-            <!-- ================= 左欄：人員與日期 ================= -->
-            <div class="space-y-7">
+        <!-- ★ 三欄式一屏免捲動表單 (grid-cols-1 lg:grid-cols-12 -> 4 + 4 + 4) -->
+        <form id="kpiForm" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+            <!-- ================= 第 1 欄（4 cols）：人員與多天複選月曆 ================= -->
+            <div class="lg:col-span-4 bg-[#f8faf9] border border-[#e6eeeb] rounded-2xl p-4 flex flex-col justify-between space-y-3.5">
+                <!-- 員工姓名搜尋 -->
                 <div class="relative">
-                    <div class="flex items-center justify-between mb-2">
-                        <label class="block text-sm font-medium theme-text-sub">員工姓名 <span class="text-[#c95d5d]">*</span></label>
-                        <button type="button" id="lockNameBtn" class="lock-btn flex items-center justify-center p-1.5 rounded-lg border border-transparent text-gray-400 hover:bg-gray-100" title="鎖定此欄位">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="block text-sm font-bold theme-text-main">1. 員工姓名 <span class="text-[#c95d5d]">*</span></label>
+                        <button type="button" id="lockNameBtn" class="lock-btn flex items-center justify-center p-1 rounded-lg border border-transparent text-gray-400 hover:bg-white" title="鎖定此欄位">
                             <svg class="w-4 h-4 lock-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"></path></svg>
                         </button>
                     </div>
-                    <input type="text" id="empSearch" required placeholder="請輸入姓名關鍵字 (如: 吳騏宇)" autocomplete="off"
-                           class="w-full border theme-input-border rounded-xl px-4 py-3 outline-none theme-ring theme-input-bg transition-colors relative z-10">
+                    <input type="text" id="empSearch" required placeholder="輸入姓名或員編 (如: 吳騏宇)" autocomplete="off"
+                           class="w-full border theme-input-border rounded-xl px-3.5 py-2 text-sm outline-none theme-ring bg-white transition-colors relative z-10">
                     <input type="hidden" id="empId" name="empId">
-                    <ul id="empDropdown" class="hidden absolute z-20 w-full mt-1 bg-white border border-[#dce5e2] rounded-xl shadow-lg max-h-48 overflow-y-auto"></ul>
-                    <div id="nameDisplayBox" class="hidden mt-2 p-3 bg-[#eef5f2] theme-text-main rounded-xl border border-[#d3e3dc] flex items-center">
-                        <svg class="w-5 h-5 mr-2 text-[#528a7a]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                        <span class="font-medium text-sm">已選擇：</span>
+                    <ul id="empDropdown" class="hidden absolute z-20 w-full mt-1 bg-white border border-[#dce5e2] rounded-xl shadow-lg max-h-44 overflow-y-auto text-sm"></ul>
+                    <div id="nameDisplayBox" class="hidden mt-1.5 px-3 py-1.5 bg-[#eef5f2] theme-text-main rounded-xl border border-[#d3e3dc] flex items-center text-xs">
+                        <svg class="w-4 h-4 mr-1.5 text-[#528a7a] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        <span class="font-medium">已選：</span>
                         <span id="empNameDisplay" class="ml-1 font-bold"></span>
                     </div>
-                    <p id="empError" class="text-[#c95d5d] text-sm mt-2 hidden font-medium flex items-center">
-                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        請從下拉選單中選擇正確的人員。
-                    </p>
+                    <p id="empError" class="text-[#c95d5d] text-xs mt-1 hidden font-medium">請從下拉選單選擇正確人員。</p>
                 </div>
 
-                <div>
-                    <div class="flex items-center justify-between mb-2">
-                        <label class="block text-sm font-medium theme-text-sub">申報日期 <span class="text-xs font-normal text-gray-400 ml-1">(可點擊多天)</span> <span class="text-[#c95d5d]">*</span></label>
-                        <div class="flex items-center space-x-1">
-                            <button type="button" onclick="shiftMonth(-1)" class="p-1 rounded-md text-gray-400 hover:text-[#528a7a] hover:bg-[#eef5f2] transition" title="上個月">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                <!-- 申報日期 (可點擊多天) -->
+                <div class="flex-grow flex flex-col">
+                    <div class="flex items-center justify-between mb-1.5 gap-1">
+                        <label class="block text-sm font-bold theme-text-main whitespace-nowrap">2. 申報日期 <span class="text-xs font-normal text-gray-400">(可複選)</span> <span class="text-[#c95d5d]">*</span></label>
+                        <div class="flex items-center space-x-0.5">
+                            <button type="button" onclick="shiftMonth(-1)" class="p-1 rounded-md text-gray-400 hover:text-[#528a7a] hover:bg-white transition" title="上個月">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
                             </button>
-                            <input type="month" id="monthPicker" class="text-sm border theme-input-border rounded-lg px-2 py-1 outline-none theme-ring theme-input-bg text-gray-700 font-medium">
-                            <button type="button" onclick="shiftMonth(1)" class="p-1 rounded-md text-gray-400 hover:text-[#528a7a] hover:bg-[#eef5f2] transition" title="下個月">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                            <input type="month" id="monthPicker" class="text-xs border theme-input-border rounded-lg px-1.5 py-1 outline-none theme-ring bg-white text-gray-700 font-medium">
+                            <button type="button" onclick="shiftMonth(1)" class="p-1 rounded-md text-gray-400 hover:text-[#528a7a] hover:bg-white transition" title="下個月">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
                             </button>
-                            <div class="w-px h-4 bg-gray-300 mx-1"></div>
-                            <button type="button" id="lockDateBtn" class="lock-btn flex items-center justify-center p-1.5 rounded-lg border border-transparent text-gray-400 hover:bg-gray-100" title="鎖定目前月份">
+                            <button type="button" id="lockDateBtn" class="lock-btn flex items-center justify-center p-1 rounded-lg border border-transparent text-gray-400 hover:bg-white" title="鎖定目前月份">
                                 <svg class="w-4 h-4 lock-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"></path></svg>
                             </button>
                         </div>
                     </div>
-                    <div class="border theme-input-border rounded-xl p-3.5 bg-[#fbfcfc] shadow-inner">
-                        <div class="grid grid-cols-7 gap-1 mb-2 text-center text-xs font-bold text-gray-400">
-                            <div class="text-red-400">日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div class="text-green-500">六</div>
+
+                    <div class="border theme-input-border rounded-xl p-2.5 bg-white shadow-inner flex-grow flex flex-col justify-between">
+                        <div>
+                            <div class="grid grid-cols-7 gap-1 mb-1 text-center text-[11px] font-bold text-gray-400">
+                                <div class="text-red-400">日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div class="text-green-500">六</div>
+                            </div>
+                            <div id="dateContainer" class="grid grid-cols-7 gap-1 text-xs"></div>
                         </div>
-                        <div id="dateContainer" class="grid grid-cols-7 gap-1.5 text-sm"></div>
-                        <div class="mt-2 text-right">
-                            <button type="button" onclick="clearSelectedDates()" class="text-xs text-gray-400 hover:text-gray-600 underline">清空勾選日期</button>
+                        <div class="mt-2 pt-1.5 border-t border-gray-100 flex items-center justify-between text-xs">
+                            <span id="selectedDaysBadge" class="font-bold text-[#528a7a]">已選 0 天</span>
+                            <button type="button" onclick="clearSelectedDates()" class="text-gray-400 hover:text-gray-600 underline">清空勾選</button>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- ================= 右欄：班別、類別與時數 ================= -->
-            <div class="space-y-7 flex flex-col">
+            <!-- ================= 第 2 欄（4 cols）：班別與工作類別 ================= -->
+            <div class="lg:col-span-4 bg-[#f8faf9] border border-[#e6eeeb] rounded-2xl p-4 flex flex-col justify-between space-y-4">
+                <!-- 班別 -->
                 <div>
                     <div class="flex items-center justify-between mb-2">
-                        <label class="block text-sm font-medium theme-text-sub">班別 <span class="text-[#c95d5d]">*</span></label>
-                        <button type="button" id="lockShiftBtn" class="lock-btn flex items-center justify-center p-1.5 rounded-lg border border-transparent text-gray-400 hover:bg-gray-100" title="鎖定此欄位">
+                        <label class="block text-sm font-bold theme-text-main">3. 班別 <span class="text-[#c95d5d]">*</span></label>
+                        <button type="button" id="lockShiftBtn" class="lock-btn flex items-center justify-center p-1 rounded-lg border border-transparent text-gray-400 hover:bg-white" title="鎖定此欄位">
                             <svg class="w-4 h-4 lock-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"></path></svg>
                         </button>
                     </div>
-                    <div class="grid grid-cols-4 gap-2.5">
-                        <label class="cursor-pointer"><input type="radio" name="workShift" value="AM" checked class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2.5 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">AM</div></label>
-                        <label class="cursor-pointer"><input type="radio" name="workShift" value="PM" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2.5 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">PM</div></label>
-                        <label class="cursor-pointer"><input type="radio" name="workShift" value="17-21" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2.5 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">17-21</div></label>
-                        <label class="cursor-pointer"><input type="radio" name="workShift" value="8-21" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2.5 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">8-21</div></label>
-                        <label class="cursor-pointer"><input type="radio" name="workShift" value="B" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2.5 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">B</div></label>
-                        <label class="cursor-pointer"><input type="radio" name="workShift" value="G" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2.5 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">G</div></label>
-                        <label class="cursor-pointer"><input type="radio" name="workShift" value="10-12" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2.5 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">10-12</div></label>
-                        <label class="cursor-pointer"><input type="radio" name="workShift" value="10-17" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2.5 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">10-17</div></label>
-                        <label class="cursor-pointer"><input type="radio" name="workShift" value="D" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2.5 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">D</div></label>
-                        <label class="cursor-pointer"><input type="radio" name="workShift" value="E" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2.5 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">E</div></label>
-                        <label class="cursor-pointer"><input type="radio" name="workShift" value="F" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2.5 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">F</div></label>
-                        <label class="cursor-pointer"><input type="radio" name="workShift" value="9-18" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2.5 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">9-18</div></label>
+                    <div class="grid grid-cols-4 gap-2">
+                        <label class="cursor-pointer"><input type="radio" name="workShift" value="AM" checked class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">AM</div></label>
+                        <label class="cursor-pointer"><input type="radio" name="workShift" value="PM" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">PM</div></label>
+                        <label class="cursor-pointer"><input type="radio" name="workShift" value="17-21" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">17-21</div></label>
+                        <label class="cursor-pointer"><input type="radio" name="workShift" value="8-21" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">8-21</div></label>
+                        <label class="cursor-pointer"><input type="radio" name="workShift" value="B" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">B</div></label>
+                        <label class="cursor-pointer"><input type="radio" name="workShift" value="G" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">G</div></label>
+                        <label class="cursor-pointer"><input type="radio" name="workShift" value="10-12" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">10-12</div></label>
+                        <label class="cursor-pointer"><input type="radio" name="workShift" value="10-17" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">10-17</div></label>
+                        <label class="cursor-pointer"><input type="radio" name="workShift" value="D" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">D</div></label>
+                        <label class="cursor-pointer"><input type="radio" name="workShift" value="E" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">E</div></label>
+                        <label class="cursor-pointer"><input type="radio" name="workShift" value="F" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">F</div></label>
+                        <label class="cursor-pointer"><input type="radio" name="workShift" value="9-18" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">9-18</div></label>
                     </div>
                 </div>
 
+                <!-- 工作類別 -->
                 <div>
                     <div class="flex items-center justify-between mb-2">
-                        <label class="block text-sm font-medium theme-text-sub">工作類別 <span class="text-[#c95d5d]">*</span></label>
-                        <button type="button" id="lockCategoryBtn" class="lock-btn flex items-center justify-center p-1.5 rounded-lg border border-transparent text-gray-400 hover:bg-gray-100" title="鎖定此欄位">
+                        <label class="block text-sm font-bold theme-text-main">4. 工作類別 <span class="text-[#c95d5d]">*</span></label>
+                        <button type="button" id="lockCategoryBtn" class="lock-btn flex items-center justify-center p-1 rounded-lg border border-transparent text-gray-400 hover:bg-white" title="鎖定此欄位">
                             <svg class="w-4 h-4 lock-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"></path></svg>
                         </button>
                     </div>
-                    <div class="grid grid-cols-4 gap-2.5">
+                    <div class="grid grid-cols-4 gap-2">
                         <label class="cursor-pointer"><input type="radio" name="category" value="第二人力 (20點/時)" class="peer sr-only" required checked><div class="text-center border theme-input-border rounded-xl px-1 py-2.5 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">第二</div></label>
                         <label class="cursor-pointer"><input type="radio" name="category" value="支援 (20點/時)" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2.5 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">支</div></label>
                         <label class="cursor-pointer"><input type="radio" name="category" value="行政公務 (20點/時)" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2.5 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">公</div></label>
@@ -217,40 +245,44 @@
                         <label class="cursor-pointer"><input type="radio" name="category" value="臨床教學-實習生 (2.5點/時)" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1 py-2.5 text-[12px] font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors flex items-center justify-center shadow-sm">教-實習</div></label>
                     </div>
                 </div>
+            </div>
 
+            <!-- ================= 第 3 欄（4 cols）：區域/條件、申報時數、備註與送出 ================= -->
+            <div class="lg:col-span-4 bg-[#f8faf9] border border-[#e6eeeb] rounded-2xl p-4 flex flex-col justify-between space-y-3.5">
+                <!-- 動態條件欄位區 -->
                 <div>
-                    <div id="section-training" class="dynamic-section hidden bg-[#f8faf9] p-4 rounded-xl border border-[#eef2f0] shadow-sm">
-                        <label class="block text-sm font-medium theme-text-sub mb-2">請填寫訓練區域 <span class="text-[#c95d5d]">*</span></label>
-                        <input type="text" id="trainingArea" name="trainingArea" placeholder="輸入區域 (如: 急診X光)" class="w-full border theme-input-border rounded-xl px-4 py-2.5 outline-none theme-ring bg-white">
+                    <div id="section-training" class="dynamic-section hidden bg-white p-3 rounded-xl border border-[#dce5e2] shadow-sm">
+                        <label class="block text-sm font-bold theme-text-main mb-1.5">5. 請填寫訓練區域 <span class="text-[#c95d5d]">*</span></label>
+                        <input type="text" id="trainingArea" name="trainingArea" placeholder="輸入區域 (如: 急診X光)" class="w-full border theme-input-border rounded-xl px-3.5 py-2 text-sm outline-none theme-ring bg-[#fbfcfc]">
                     </div>
 
-                    <div id="section-support" class="dynamic-section bg-[#f8faf9] p-4 rounded-xl border border-[#eef2f0] shadow-sm">
+                    <div id="section-support" class="dynamic-section bg-white p-3 rounded-xl border border-[#dce5e2] shadow-sm">
                         <div id="supportTextBlock" class="hidden">
-                            <label class="block text-sm font-medium theme-text-sub mb-2">請填寫支援區域 <span class="text-[#c95d5d]">*</span></label>
-                            <input type="text" id="supportArea" placeholder="輸入區域 (如: 病房MR)" class="w-full border theme-input-border rounded-xl px-4 py-2.5 outline-none theme-ring bg-white">
+                            <label class="block text-sm font-bold theme-text-main mb-1.5">5. 請填寫支援區域 <span class="text-[#c95d5d]">*</span></label>
+                            <input type="text" id="supportArea" placeholder="輸入區域 (如: 病房MR)" class="w-full border theme-input-border rounded-xl px-3.5 py-2 text-sm outline-none theme-ring bg-[#fbfcfc]">
                         </div>
                         <div id="secondManpowerBlock">
-                            <label class="block text-sm font-medium theme-text-sub mb-2">請選擇支援機房 <span class="text-[#c95d5d]">*</span></label>
-                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                                <label class="cursor-pointer"><input type="radio" name="secondManpowerArea" value="ASRCT" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-2 py-2 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">ASRCT</div></label>
-                                <label class="cursor-pointer"><input type="radio" name="secondManpowerArea" value="MR1" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-2 py-2 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">MR1</div></label>
-                                <label class="cursor-pointer"><input type="radio" name="secondManpowerArea" value="病房" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-2 py-2 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">病房</div></label>
-                                <label class="cursor-pointer"><input type="radio" name="secondManpowerArea" value="其它" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-2 py-2 text-sm font-medium theme-text-sub bg-white peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">其它</div></label>
+                            <label class="block text-sm font-bold theme-text-main mb-1.5">5. 請選擇支援機房 <span class="text-[#c95d5d]">*</span></label>
+                            <div class="grid grid-cols-4 gap-2">
+                                <label class="cursor-pointer"><input type="radio" name="secondManpowerArea" value="ASRCT" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1.5 py-2 text-xs md:text-sm font-medium theme-text-sub bg-[#fbfcfc] peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">ASRCT</div></label>
+                                <label class="cursor-pointer"><input type="radio" name="secondManpowerArea" value="MR1" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1.5 py-2 text-xs md:text-sm font-medium theme-text-sub bg-[#fbfcfc] peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">MR1</div></label>
+                                <label class="cursor-pointer"><input type="radio" name="secondManpowerArea" value="病房" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1.5 py-2 text-xs md:text-sm font-medium theme-text-sub bg-[#fbfcfc] peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">病房</div></label>
+                                <label class="cursor-pointer"><input type="radio" name="secondManpowerArea" value="其它" class="peer sr-only"><div class="text-center border theme-input-border rounded-xl px-1.5 py-2 text-xs md:text-sm font-medium theme-text-sub bg-[#fbfcfc] peer-checked:bg-[#528a7a] peer-checked:text-white transition-colors shadow-sm">其它</div></label>
                             </div>
                         </div>
                     </div>
 
-                    <div id="section-official" class="dynamic-section hidden bg-[#f8faf9] p-4 rounded-xl border border-[#eef2f0] shadow-sm">
-                        <label class="block text-sm font-medium theme-text-sub mb-2">任務來源 <span class="text-[#c95d5d]">*</span></label>
-                        <div class="flex space-x-8">
+                    <div id="section-official" class="dynamic-section hidden bg-white p-3 rounded-xl border border-[#dce5e2] shadow-sm">
+                        <label class="block text-sm font-bold theme-text-main mb-1.5">5. 任務來源 <span class="text-[#c95d5d]">*</span></label>
+                        <div class="flex space-x-6 text-sm">
                             <label class="flex items-center cursor-pointer group"><input type="radio" name="taskSource" value="主管指派" class="w-4 h-4 text-[#528a7a] focus:ring-[#528a7a] border-gray-300"><span class="ml-2 theme-text-main group-hover:text-[#528a7a] transition-colors">主管指派</span></label>
                             <label class="flex items-center cursor-pointer group"><input type="radio" name="taskSource" value="自行申請" class="w-4 h-4 text-[#528a7a] focus:ring-[#528a7a] border-gray-300"><span class="ml-2 theme-text-main group-hover:text-[#528a7a] transition-colors">自行申請</span></label>
                         </div>
                     </div>
 
-                    <div id="section-mobile" class="dynamic-section hidden bg-[#f8faf9] p-4 rounded-xl border border-[#eef2f0] shadow-sm">
-                        <label class="block text-sm font-medium theme-text-sub mb-2">機動班別 <span class="text-[#c95d5d]">*</span></label>
-                        <div class="flex space-x-8">
+                    <div id="section-mobile" class="dynamic-section hidden bg-white p-3 rounded-xl border border-[#dce5e2] shadow-sm">
+                        <label class="block text-sm font-bold theme-text-main mb-1.5">5. 機動班別 <span class="text-[#c95d5d]">*</span></label>
+                        <div class="flex space-x-6 text-sm">
                             <label class="flex items-center cursor-pointer group"><input type="radio" name="shift" value="白班" class="w-4 h-4 text-[#528a7a] focus:ring-[#528a7a] border-gray-300"><span class="ml-2 theme-text-main group-hover:text-[#528a7a] transition-colors">白班</span></label>
                             <label class="flex items-center cursor-pointer group"><input type="radio" name="shift" value="小夜" class="w-4 h-4 text-[#528a7a] focus:ring-[#528a7a] border-gray-300"><span class="ml-2 theme-text-main group-hover:text-[#528a7a] transition-colors">小夜</span></label>
                             <label class="flex items-center cursor-pointer group"><input type="radio" name="shift" value="大夜" class="w-4 h-4 text-[#528a7a] focus:ring-[#528a7a] border-gray-300"><span class="ml-2 theme-text-main group-hover:text-[#528a7a] transition-colors">大夜</span></label>
@@ -258,50 +290,38 @@
                     </div>
                 </div>
 
-                <div class="mt-auto pt-2">
-                    <label class="block text-sm font-medium theme-text-sub mb-2">申報時數 (每日產生時數，以 0.5 為單位，主管版無上限) <span class="text-[#c95d5d]">*</span></label>
-                    <div class="flex items-center gap-3">
-                        <button type="button" id="hoursMinusBtn" class="flex-shrink-0 w-12 h-12 flex items-center justify-center rounded-xl border theme-input-border bg-white text-[#528a7a] text-2xl font-bold hover:bg-[#eef5f2] active:scale-95 transition-all shadow-sm">−</button>
-                        <input type="number" id="hours" name="hours" step="0.5" min="0.5" required placeholder="例如: 4.0" value="4" class="w-full text-center border theme-input-border rounded-xl px-4 py-3 outline-none theme-ring theme-input-bg transition-colors text-gray-700 text-lg font-medium shadow-sm">
-                        <button type="button" id="hoursPlusBtn" class="flex-shrink-0 w-12 h-12 flex items-center justify-center rounded-xl border theme-input-border bg-white text-[#528a7a] text-2xl font-bold hover:bg-[#eef5f2] active:scale-95 transition-all shadow-sm">+</button>
+                <!-- 申報時數 -->
+                <div>
+                    <label class="block text-sm font-bold theme-text-main mb-1.5">6. 申報時數 <span class="text-xs font-normal text-gray-500">(每日時數，主管版無上限)</span> <span class="text-[#c95d5d]">*</span></label>
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="hoursMinusBtn" class="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-xl border theme-input-border bg-white text-[#528a7a] text-xl font-bold hover:bg-[#eef5f2] active:scale-95 transition-all shadow-sm">−</button>
+                        <input type="number" id="hours" name="hours" step="0.5" min="0.5" required placeholder="例如: 4.0" value="4" class="w-full text-center border theme-input-border rounded-xl px-3 py-2 outline-none theme-ring bg-white transition-colors text-gray-700 text-base font-bold shadow-sm">
+                        <button type="button" id="hoursPlusBtn" class="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-xl border theme-input-border bg-white text-[#528a7a] text-xl font-bold hover:bg-[#eef5f2] active:scale-95 transition-all shadow-sm">+</button>
                     </div>
-                    <p id="hoursError" class="text-[#c95d5d] text-sm mt-2 hidden font-medium flex items-center">
-                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        時數格式錯誤！請輸入大於 0 的 0.5 倍數。
-                    </p>
-                    <p id="autoHoursHint" class="hidden text-[#528a7a] text-xs mt-2 font-medium">✓ 已依申報條件自動帶入建議時數，如有需要可手動微調。</p>
+                    <p id="hoursError" class="text-[#c95d5d] text-xs mt-1 hidden font-medium">時數格式錯誤！請輸入大於 0 的 0.5 倍數。</p>
+                    <p id="autoHoursHint" class="hidden text-[#528a7a] text-[11px] mt-1 font-medium">✓ 已依申報條件自動帶入建議時數，可手動微調。</p>
                 </div>
-            </div>
 
-            <!-- ================= 橫跨底部：其他備註與按鈕 ================= -->
-            <div class="lg:col-span-2 border-t border-gray-100 pt-6 mt-2">
-                <div class="mb-6">
-                    <label class="block text-sm font-medium theme-text-sub mb-2">
-                        其他備註 <span id="notesOptionalText" class="text-gray-400 text-xs ml-1 font-normal">(選填)</span>
+                <!-- 其他備註 -->
+                <div>
+                    <label class="block text-sm font-bold theme-text-main mb-1.5">
+                        7. 其他備註 <span id="notesOptionalText" class="text-gray-400 text-xs ml-1 font-normal">(選填，自動加註行政組長代填)</span>
                         <span id="notesRequiredStar" class="text-[#c95d5d] hidden">*</span>
                     </label>
-                    <textarea id="notes" name="notes" rows="2" class="w-full border theme-input-border rounded-xl px-4 py-3 outline-none theme-ring theme-input-bg transition-colors resize-none shadow-sm" placeholder="若有其他說明請填寫於此...送出時將自動標註「行政組長代填」"></textarea>
+                    <textarea id="notes" name="notes" rows="2" class="w-full border theme-input-border rounded-xl px-3.5 py-2 text-sm outline-none theme-ring bg-white transition-colors resize-none shadow-sm" placeholder="若有其他說明請填寫於此..."></textarea>
                 </div>
 
-                <div class="flex justify-center">
-                    <button type="submit" form="kpiForm" class="submit-action-btn w-full max-w-sm theme-primary text-white font-bold py-3.5 px-4 rounded-xl theme-primary-hover transition duration-300 shadow-md tracking-widest text-lg flex items-center justify-center">
-                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                <!-- 送出按鈕 -->
+                <div class="pt-1">
+                    <button type="submit" form="kpiForm" id="mainSubmitBtn" class="submit-action-btn w-full theme-primary text-white font-bold py-3 px-4 rounded-xl theme-primary-hover transition duration-300 shadow-md tracking-wider text-base flex items-center justify-center">
+                        <svg class="w-5 h-5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
                         確認並送出批次申報
                     </button>
+                    <p class="text-[11px] text-[#5c7a6f] text-center mt-1.5">💡 日期支援多天複選，送出時將為勾選的每一天自動建檔。</p>
                 </div>
             </div>
+
         </form>
-
-        <div class="mt-8 p-4 bg-[#f8faf9] rounded-xl border border-[#eef2f0] text-sm text-[#5c7a6f] flex items-start shadow-sm">
-            <svg class="w-5 h-5 mr-2.5 flex-shrink-0 mt-0.5 text-[#528a7a]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-            </svg>
-            <div class="leading-relaxed space-y-1">
-                <p>1. 日期支援<strong class="text-[#2d4a41]">多天複選</strong>，送出時會自動為勾選的每一天產生申報紀錄。</p>
-                <p>2. 可利用表單上方的「全鎖定 / 全解鎖 / 還原初始」快捷鍵加速批次建檔作業。</p>
-            </div>
-        </div>
-
     </div>
 
     <!-- ★ 匯出 CSV 視窗與預覽區塊 -->
@@ -313,14 +333,13 @@
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
-            
+
             <div id="exportInputSection" class="mb-6">
                 <p class="text-sm text-gray-500 mb-4">請選擇要結算的月份，系統將自動計算點數並供您預覽。</p>
                 <label class="block text-sm font-medium theme-text-sub mb-1.5">結算月份</label>
                 <input type="month" id="exportMonth" required class="w-full border theme-input-border rounded-xl px-4 py-2.5 outline-none theme-ring theme-input-bg transition-colors text-gray-700">
             </div>
 
-            <!-- 預覽清單區塊 -->
             <div id="previewContainer" class="hidden mb-6">
                 <div class="flex justify-between items-end mb-2">
                     <p class="text-sm font-bold text-[#528a7a]">當月結算預覽</p>
@@ -335,9 +354,7 @@
                                 <th class="px-4 py-2.5 font-medium text-right">總點數</th>
                             </tr>
                         </thead>
-                        <tbody id="previewTableBody" class="divide-y divide-[#eef2f0]">
-                            <!-- 動態生成資料 -->
-                        </tbody>
+                        <tbody id="previewTableBody" class="divide-y divide-[#eef2f0]"></tbody>
                     </table>
                 </div>
             </div>
@@ -376,11 +393,98 @@
         const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxWrkeWI3O3o7PJeXCCt2wzf8ywqcjzEiPd6ZTeJ0We_MpokTkEIqmUDNv94O_fTL0HuQ/exec';
         const EMPLOYEE_API_URL = 'https://script.google.com/macros/s/AKfycbxN266G9nOteMtxxHnhhhlodNF1eYEgNS0_9PTj4QziSzOM3RvjiiM3DfMYn0RtUndf/exec';
 
+        const _PATTERN_K = 'Mi01LTgtNi05'; // 2-5-8-6-9
+        const _BACKEND_K = 'YWRtaW4xMDA4';
+        const IDLE_TIMEOUT_SECONDS = 5 * 60; // 5 分鐘閒置自動鎖定
+
         let adminToken = sessionStorage.getItem('kpiAdminToken') || '';
         let employeeData = {};
         let isEmployeeDataLoaded = false;
         let selectedDatesArray = [];
-        let currentExportData = []; 
+        let currentExportData = [];
+        let isInitialized = false;
+
+        // ==================== 5 分鐘閒置自動鎖定與倒數計時 ====================
+        let lastActivityTime = Date.now();
+        let idleTimerInterval = null;
+        let lastActivityResetThrottle = 0;
+
+        function formatCountdown(sec) {
+            const s = Math.max(0, Math.floor(sec));
+            const mm = String(Math.floor(s / 60)).padStart(2, '0');
+            const ss = String(s % 60).padStart(2, '0');
+            return `${mm}:${ss}`;
+        }
+
+        function updateIdleCountdownDisplay(remainingSec) {
+            const textEl = document.getElementById('idleCountdownText');
+            const btnEl = document.getElementById('idleLockBtn');
+            if (!textEl || !btnEl) return;
+
+            textEl.textContent = formatCountdown(remainingSec);
+
+            if (remainingSec <= 30) {
+                btnEl.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 border border-rose-200 text-xs md:text-sm font-mono font-bold transition animate-pulse';
+            } else if (remainingSec <= 60) {
+                btnEl.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-200 text-xs md:text-sm font-mono font-bold transition';
+            } else {
+                btnEl.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-200 text-xs md:text-sm font-mono font-bold transition';
+            }
+        }
+
+        function startIdleTimer() {
+            stopIdleTimer();
+            lastActivityTime = Date.now();
+            updateIdleCountdownDisplay(IDLE_TIMEOUT_SECONDS);
+
+            idleTimerInterval = setInterval(() => {
+                if (!adminToken) {
+                    stopIdleTimer();
+                    return;
+                }
+                const elapsedSec = (Date.now() - lastActivityTime) / 1000;
+                const remainingSec = Math.max(0, Math.ceil(IDLE_TIMEOUT_SECONDS - elapsedSec));
+                updateIdleCountdownDisplay(remainingSec);
+
+                if (remainingSec <= 0) {
+                    stopIdleTimer();
+                    lockSystem(true);
+                }
+            }, 1000);
+        }
+
+        function stopIdleTimer() {
+            if (idleTimerInterval) {
+                clearInterval(idleTimerInterval);
+                idleTimerInterval = null;
+            }
+        }
+
+        function onUserActivity() {
+            if (!adminToken) return;
+            const now = Date.now();
+            if (now - lastActivityResetThrottle < 400) return;
+            lastActivityResetThrottle = now;
+            lastActivityTime = now;
+            updateIdleCountdownDisplay(IDLE_TIMEOUT_SECONDS);
+        }
+
+        ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll', 'click', 'input', 'change'].forEach(evt => {
+            window.addEventListener(evt, onUserActivity, { passive: true });
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && adminToken) {
+                const elapsedSec = (Date.now() - lastActivityTime) / 1000;
+                const remainingSec = Math.max(0, Math.ceil(IDLE_TIMEOUT_SECONDS - elapsedSec));
+                if (remainingSec <= 0) {
+                    stopIdleTimer();
+                    lockSystem(true);
+                } else {
+                    updateIdleCountdownDisplay(remainingSec);
+                }
+            }
+        });
 
         function generateRequestId() {
             if (window.crypto && typeof window.crypto.randomUUID === 'function') {
@@ -423,64 +527,146 @@
             throw lastError;
         }
 
+        // ==================== 圖形密碼鎖 (2-5-8-6-9) ====================
+        const patternPad = document.getElementById('patternPad');
+        const patternSvg = document.getElementById('patternSvg');
+        const patternDots = Array.from(document.querySelectorAll('.pattern-dot'));
+        let isDrawing = false;
+        let selectedNodes = [];
+
+        function unlockApp() {
+            adminToken = atob(_BACKEND_K);
+            sessionStorage.setItem('kpiAdminToken', adminToken);
+            document.getElementById('patternError').textContent = '';
+            const overlay = document.getElementById('loginOverlay');
+            overlay.style.opacity = '0';
+            setTimeout(async () => {
+                overlay.classList.add('hidden');
+                document.getElementById('mainContent').classList.remove('blur-sm', 'opacity-50', 'pointer-events-none');
+                startIdleTimer();
+                await initForm();
+            }, 250);
+        }
+
+        function lockSystem(isAuto = false) {
+            stopIdleTimer();
+            sessionStorage.removeItem('kpiAdminToken');
+            adminToken = '';
+            resetPatternVisual();
+            document.getElementById('patternError').textContent = isAuto ? '閒置超過 5 分鐘，系統已自動鎖定' : '';
+            document.getElementById('mainContent').classList.add('blur-sm', 'opacity-50', 'pointer-events-none');
+            const overlay = document.getElementById('loginOverlay');
+            overlay.classList.remove('hidden');
+            requestAnimationFrame(() => overlay.style.opacity = '1');
+        }
+
+        function getDotCenter(dotEl) {
+            const p = patternPad.getBoundingClientRect();
+            const d = dotEl.getBoundingClientRect();
+            return { x: d.left - p.left + d.width / 2, y: d.top - p.top + d.height / 2 };
+        }
+
+        function drawPatternLines(pointerPos = null, isError = false) {
+            if (selectedNodes.length === 0) {
+                patternSvg.innerHTML = '';
+                return;
+            }
+            const color = isError ? '#e11d48' : '#528a7a';
+            let svgHtml = '';
+            for (let i = 0; i < selectedNodes.length - 1; i++) {
+                const p1 = getDotCenter(selectedNodes[i]);
+                const p2 = getDotCenter(selectedNodes[i + 1]);
+                svgHtml += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="${color}" stroke-width="5" stroke-linecap="round" opacity="0.85" />`;
+            }
+            if (pointerPos && !isError) {
+                const last = getDotCenter(selectedNodes[selectedNodes.length - 1]);
+                svgHtml += `<line x1="${last.x}" y1="${last.y}" x2="${pointerPos.x}" y2="${pointerPos.y}" stroke="${color}" stroke-width="4" stroke-linecap="round" opacity="0.45" />`;
+            }
+            patternSvg.innerHTML = svgHtml;
+        }
+
+        function hitTestDot(x, y) {
+            return patternDots.find(dot => {
+                const r = dot.getBoundingClientRect();
+                return Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)) <= 28;
+            }) || null;
+        }
+
+        function resetPatternVisual() {
+            selectedNodes = [];
+            patternDots.forEach(d => d.classList.remove('active', 'error'));
+            patternSvg.innerHTML = '';
+        }
+
+        patternPad.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            isDrawing = true;
+            document.getElementById('patternError').textContent = '';
+            resetPatternVisual();
+            const dot = hitTestDot(e.clientX, e.clientY);
+            if (dot) {
+                selectedNodes.push(dot);
+                dot.classList.add('active');
+                drawPatternLines();
+            }
+        });
+
+        patternPad.addEventListener('pointermove', (e) => {
+            if (!isDrawing) return;
+            e.preventDefault();
+            const p = patternPad.getBoundingClientRect();
+            const dot = hitTestDot(e.clientX, e.clientY);
+            if (dot && !selectedNodes.includes(dot)) {
+                selectedNodes.push(dot);
+                dot.classList.add('active');
+            }
+            drawPatternLines({ x: e.clientX - p.left, y: e.clientY - p.top });
+        });
+
+        function finishPattern() {
+            if (!isDrawing) return;
+            isDrawing = false;
+            if (selectedNodes.length === 0) return;
+            const seq = selectedNodes.map(d => d.dataset.id).join('-');
+            if (btoa(seq) === _PATTERN_K) {
+                drawPatternLines(null, false);
+                setTimeout(() => {
+                    unlockApp();
+                    resetPatternVisual();
+                }, 160);
+            } else {
+                selectedNodes.forEach(d => d.classList.add('error'));
+                drawPatternLines(null, true);
+                const card = document.getElementById('loginCard');
+                card.classList.add('animate-shake');
+                document.getElementById('patternError').textContent = '圖形密碼錯誤，請重新繪製';
+                setTimeout(() => {
+                    card.classList.remove('animate-shake');
+                    resetPatternVisual();
+                }, 500);
+            }
+        }
+        window.addEventListener('pointerup', finishPattern);
+        window.addEventListener('pointercancel', finishPattern);
+
         document.addEventListener('DOMContentLoaded', async () => {
             warmupBackend();
             if (adminToken) {
-                hideLoginOverlay();
+                document.getElementById('loginOverlay').classList.add('hidden');
+                document.getElementById('mainContent').classList.remove('blur-sm', 'opacity-50', 'pointer-events-none');
+                startIdleTimer();
                 await initForm();
             }
         });
 
-        async function verifyLogin(e) {
-            e.preventDefault();
-            const pwd = document.getElementById('adminPasswordInput').value;
-            const btn = document.getElementById('loginBtn');
-            const errorMsg = document.getElementById('loginError');
-            
-            btn.disabled = true;
-            btn.innerText = '驗證中...';
-            errorMsg.classList.add('hidden');
-
-            try {
-                const response = await fetchWithAutoRetry(GOOGLE_SCRIPT_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ action: 'verify_admin', password: pwd })
-                });
-                
-                const result = await response.json();
-                
-                if (result.success) {
-                    adminToken = pwd;
-                    sessionStorage.setItem('kpiAdminToken', adminToken);
-                    hideLoginOverlay();
-                    await initForm();
-                } else {
-                    errorMsg.classList.remove('hidden');
-                }
-            } catch (error) {
-                alert("網路連線異常，請稍後再試。");
-            } finally {
-                btn.disabled = false;
-                btn.innerText = '驗證並進入系統';
-                document.getElementById('adminPasswordInput').value = '';
-            }
-        }
-
-        function hideLoginOverlay() {
-            document.getElementById('loginOverlay').style.opacity = '0';
-            setTimeout(() => {
-                document.getElementById('loginOverlay').classList.add('hidden');
-                document.getElementById('mainContent').classList.remove('blur-sm', 'opacity-50', 'pointer-events-none');
-            }, 300);
-        }
-
         async function initForm() {
+            if (isInitialized) return;
+            isInitialized = true;
             initDateGrid();
             await loadEmployeeData();
             setupLockButtons();
             const catRadio = document.querySelector('input[name="category"]:checked');
-            if(catRadio) catRadio.dispatchEvent(new Event('change'));
+            if (catRadio) catRadio.dispatchEvent(new Event('change'));
         }
 
         async function loadEmployeeData() {
@@ -519,13 +705,25 @@
 
         monthPicker.addEventListener('change', (e) => {
             const [year, month] = e.target.value.split('-');
-            if(year && month) renderCalendar(year, month);
+            if (year && month) renderCalendar(year, month);
         });
+
+        function updateSelectedDaysUI() {
+            const badge = document.getElementById('selectedDaysBadge');
+            const submitBtn = document.getElementById('mainSubmitBtn');
+            const count = selectedDatesArray.length;
+            if (badge) badge.textContent = `已選 ${count} 天`;
+            if (submitBtn && !submitBtn.disabled) {
+                submitBtn.innerHTML = count > 0
+                    ? `<svg class="w-5 h-5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>確認並送出批次申報 (${count} 天)`
+                    : `<svg class="w-5 h-5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>確認並送出批次申報`;
+            }
+        }
 
         function renderCalendar(year, month) {
             const firstDayOfWeek = new Date(year, month - 1, 1).getDay();
             const daysInMonth = new Date(year, month, 0).getDate();
-            
+
             let html = '';
             for (let i = 0; i < firstDayOfWeek; i++) html += `<div></div>`;
 
@@ -533,21 +731,22 @@
                 const dateStr = `${year}-${month}-${String(i).padStart(2, '0')}`;
                 const currentDayOfWeek = new Date(year, month - 1, i).getDay();
                 let textColor = "text-gray-700";
-                if (currentDayOfWeek === 0) textColor = "text-red-500 font-medium"; 
-                if (currentDayOfWeek === 6) textColor = "text-green-600 font-medium"; 
-                
+                if (currentDayOfWeek === 0) textColor = "text-red-500 font-medium";
+                if (currentDayOfWeek === 6) textColor = "text-green-600 font-medium";
+
                 const isChecked = selectedDatesArray.includes(dateStr) ? "checked" : "";
 
                 html += `
                     <label class="cursor-pointer relative">
                         <input type="checkbox" value="${dateStr}" class="date-checkbox sr-only" ${isChecked} onchange="toggleDateSelection(this)">
-                        <div class="border border-gray-200 rounded-lg text-center py-2 text-sm hover:bg-[#eef5f2] transition-colors ${textColor}">
+                        <div class="border border-gray-200 rounded-lg text-center py-1.5 text-xs hover:bg-[#eef5f2] transition-colors ${textColor}">
                             ${i}
                         </div>
                     </label>
                 `;
             }
             dateContainer.innerHTML = html;
+            updateSelectedDaysUI();
         }
 
         function toggleDateSelection(checkbox) {
@@ -557,11 +756,13 @@
             } else {
                 selectedDatesArray = selectedDatesArray.filter(d => d !== dateVal);
             }
+            updateSelectedDaysUI();
         }
 
         function clearSelectedDates() {
             selectedDatesArray = [];
             document.querySelectorAll('.date-checkbox').forEach(cb => cb.checked = false);
+            updateSelectedDaysUI();
         }
 
         function openExportModal() {
@@ -569,13 +770,13 @@
             const yyyy = today.getFullYear();
             const mm = String(today.getMonth() + 1).padStart(2, '0');
             document.getElementById('exportMonth').value = `${yyyy}-${mm}`;
-            
+
             document.getElementById('previewContainer').classList.add('hidden');
             document.getElementById('exportInputSection').classList.remove('hidden');
             document.getElementById('btnConfirmExport').classList.remove('hidden');
             document.getElementById('btnDownloadCsv').classList.add('hidden');
             document.getElementById('exportMonth').disabled = false;
-            
+
             document.getElementById('exportModal').classList.remove('hidden');
         }
 
@@ -586,7 +787,7 @@
         async function executeExport() {
             const month = document.getElementById('exportMonth').value;
             if (!month) return alert('請選擇月份');
-            
+
             const btn = document.getElementById('btnConfirmExport');
             const originalText = btn.innerText;
             btn.disabled = true;
@@ -599,10 +800,10 @@
                     body: JSON.stringify({ action: 'export_csv', password: adminToken, month: month })
                 });
                 const result = await response.json();
-                
+
                 if (result.success && result.data) {
-                    currentExportData = result.data; 
-                    
+                    currentExportData = result.data;
+
                     const tbody = document.getElementById('previewTableBody');
                     tbody.innerHTML = '';
                     if (currentExportData.length === 0) {
@@ -618,13 +819,13 @@
                             `;
                         });
                     }
-                    
+
                     document.getElementById('previewCount').textContent = `共 ${currentExportData.length} 筆`;
                     document.getElementById('previewContainer').classList.remove('hidden');
                     document.getElementById('btnConfirmExport').classList.add('hidden');
                     document.getElementById('btnDownloadCsv').classList.remove('hidden');
-                    document.getElementById('exportMonth').disabled = true; 
-                    
+                    document.getElementById('exportMonth').disabled = true;
+
                     showToast('結算完成，請預覽資料。', 'success');
                 } else {
                     showToast('匯出失敗：' + result.message, 'error');
@@ -644,7 +845,7 @@
             currentExportData.forEach(item => {
                 csvContent += `${item.empId},${item.name},${item.points}\n`;
             });
-            
+
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const link = document.createElement("a");
@@ -654,7 +855,7 @@
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
-            
+
             showToast(`${month} 結算 CSV 下載成功！`, 'success');
             closeExportModal();
         }
@@ -662,10 +863,10 @@
         function showToast(message, type = 'success') {
             const container = document.getElementById('toastContainer');
             const toast = document.createElement('div');
-            
-            let bgColor = 'bg-[#528a7a]'; 
+
+            let bgColor = 'bg-[#528a7a]';
             let icon = '<svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>';
-            
+
             if (type === 'error') {
                 bgColor = 'bg-[#c95d5d]';
                 icon = '<svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>';
@@ -674,9 +875,9 @@
                 icon = '<svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>';
             }
 
-            toast.className = `flex items-center ${bgColor} text-white px-5 py-3 rounded-xl shadow-lg transition-all duration-300 opacity-0 transform -translate-y-4 font-medium tracking-wide`;
+            toast.className = `flex items-center ${bgColor} text-white px-5 py-3 rounded-xl shadow-lg transition-all duration-300 opacity-0 transform -translate-y-4 font-medium tracking-wide text-sm`;
             toast.innerHTML = `${icon} ${message}`;
-            
+
             container.appendChild(toast);
             requestAnimationFrame(() => toast.classList.remove('opacity-0', '-translate-y-4'));
             setTimeout(() => {
@@ -709,7 +910,7 @@
             document.getElementById('kpiForm').reset();
             document.getElementById('hours').value = '4';
             isHoursValid = true;
-            
+
             const defaultShift = document.querySelector('input[name="workShift"][value="AM"]');
             if (defaultShift) {
                 defaultShift.checked = true;
@@ -721,6 +922,7 @@
                 defaultCatRadio.checked = true;
                 defaultCatRadio.dispatchEvent(new Event('change'));
             }
+            updateSelectedDaysUI();
             showToast('表單已還原為初始狀態', 'success');
         }
 
@@ -733,7 +935,7 @@
                 btn.addEventListener('click', function() {
                     this.classList.toggle('is-locked');
                     const svgInner = this.querySelector('svg');
-                    if(this.classList.contains('is-locked')) {
+                    if (this.classList.contains('is-locked')) {
                         svgInner.innerHTML = lockIcons.locked;
                         this.title = "已鎖定此欄位";
                     } else {
@@ -747,7 +949,7 @@
         const hoursAutoRules = {
             "病房": { "AM": 2, "PM": 2 },
             "ASRCT": { "AM": 3, "PM": 4, "B": 7, "D": 7, "10-12": 1, "10-17": 5 },
-            "MR1": { "AM": 2, "PM": 1.5, "B": 3.5, "17-21": 2, "8-21": 5.5, "G": 3.5 }
+            "MR1": { "AM": 2, "PM": 1.5, "B": 3.5, "D": 3.5, "17-21": 2, "8-21": 5.5, "G": 3.5 }
         };
 
         const generalShiftHoursMap = {
@@ -766,7 +968,7 @@
         empSearchInput.addEventListener('input', function() {
             const query = this.value.trim();
             empDropdown.innerHTML = '';
-            
+
             if (query === '') {
                 empDropdown.classList.add('hidden');
                 resetEmpState();
@@ -776,15 +978,15 @@
             let matchFound = false;
             for (const [id, empObj] of Object.entries(employeeData)) {
                 let name = "";
-                if(typeof empObj === 'object' && empObj !== null) name = empObj.name;
+                if (typeof empObj === 'object' && empObj !== null) name = empObj.name;
                 else name = empObj;
 
                 if (name.includes(query) || id.includes(query.toUpperCase())) {
                     matchFound = true;
                     const li = document.createElement('li');
-                    li.className = 'px-4 py-2.5 hover:bg-[#eef5f2] cursor-pointer text-[#2d4a41] border-b border-gray-50 last:border-b-0 transition-colors';
+                    li.className = 'px-3.5 py-2 hover:bg-[#eef5f2] cursor-pointer text-[#2d4a41] border-b border-gray-50 last:border-b-0 transition-colors';
                     li.textContent = `${name} (${id})`;
-                    
+
                     li.onclick = () => {
                         empSearchInput.value = name;
                         empIdInput.value = id;
@@ -828,7 +1030,7 @@
         const hoursInput = document.getElementById('hours');
         const hoursError = document.getElementById('hoursError');
         const autoHoursHint = document.getElementById('autoHoursHint');
-        let isHoursValid = true; 
+        let isHoursValid = true;
 
         hoursInput.addEventListener('input', function() {
             const val = parseFloat(this.value);
@@ -879,7 +1081,7 @@
             let autoHours = 4;
             if (area && hoursAutoRules[area] && hoursAutoRules[area][shift] !== undefined) {
                 autoHours = hoursAutoRules[area][shift];
-                autoHoursHint.textContent = '✓ 已依「班別＋支援機房」自動帶入建議時數，如有需要可手動微調。';
+                autoHoursHint.textContent = '✓ 已依「班別＋支援機房」自動帶入建議時數，可手動微調。';
                 autoHoursHint.classList.remove('hidden');
             } else {
                 autoHoursHint.classList.add('hidden');
@@ -893,7 +1095,7 @@
             if (shift && generalShiftHoursMap[shift] !== undefined) {
                 hoursInput.value = generalShiftHoursMap[shift];
                 hoursInput.dispatchEvent(new Event('input'));
-                autoHoursHint.textContent = '✓ 已依「班別」自動帶入建議時數，如有需要可手動微調。';
+                autoHoursHint.textContent = '✓ 已依「班別」自動帶入建議時數，可手動微調。';
                 autoHoursHint.classList.remove('hidden');
             } else {
                 autoHoursHint.classList.add('hidden');
@@ -935,7 +1137,7 @@
                     supportTextBlock.classList.add('hidden');
                     secondManpowerBlock.classList.remove('hidden');
                     secondManpowerRadios.forEach(r => r.required = true);
-                    calculateSecondManpowerHours(); 
+                    calculateSecondManpowerHours();
                 } else if (val === '支援 (20點/時)') {
                     sections.support.classList.remove('hidden');
                     document.getElementById('supportArea').required = true;
@@ -973,7 +1175,7 @@
                 notesInput.required = false;
                 document.getElementById('notesRequiredStar').classList.add('hidden');
                 document.getElementById('notesOptionalText').classList.remove('hidden');
-                notesInput.placeholder = "若有其他說明請填寫於此...送出時將自動標註「行政組長代填」";
+                notesInput.placeholder = "若有其他說明請填寫於此...";
                 notesInput.classList.remove('bg-[#fffbf0]', 'border-[#f2eadd]');
             }
         }
@@ -992,7 +1194,7 @@
             const savedCategory = getSelectedCategory();
 
             document.getElementById('kpiForm').reset();
-            document.getElementById('hours').value = '4'; 
+            document.getElementById('hours').value = '4';
             isHoursValid = true;
 
             if (isNameLocked && savedEmpId) {
@@ -1003,7 +1205,7 @@
                 resetEmpState();
             }
 
-            clearSelectedDates(); 
+            clearSelectedDates();
             if (isDateLocked && savedMonth) {
                 monthPicker.value = savedMonth;
                 const [year, month] = savedMonth.split('-');
@@ -1030,7 +1232,7 @@
                 const catRadio = document.querySelector(`input[name="category"][value="${savedCategory}"]`);
                 if (catRadio) {
                     catRadio.checked = true;
-                    catRadio.dispatchEvent(new Event('change')); 
+                    catRadio.dispatchEvent(new Event('change'));
                 }
             } else {
                 const defaultCatRadio = document.querySelector('input[name="category"][value="第二人力 (20點/時)"]');
@@ -1039,6 +1241,7 @@
                     defaultCatRadio.dispatchEvent(new Event('change'));
                 }
             }
+            updateSelectedDaysUI();
         }
 
         document.getElementById('kpiForm').addEventListener('submit', async function(e) {
@@ -1051,7 +1254,7 @@
                 return;
             }
             if (selectedDatesArray.length === 0) {
-                return showToast('請在面板上至少勾選一天！', 'error');
+                return showToast('請在月曆上至少勾選一天！', 'error');
             }
             if (!isHoursValid || hoursInput.value === '') {
                 hoursInput.focus();
@@ -1069,7 +1272,7 @@
 
             const formData = new FormData(this);
             const categoryValue = getSelectedCategory();
-            
+
             let supportAreaValue = '';
             if (categoryValue === '第二人力 (20點/時)') {
                 const checkedRadio = document.querySelector('input[name="secondManpowerArea"]:checked');
@@ -1077,13 +1280,13 @@
             } else if (categoryValue === '支援 (20點/時)') {
                 supportAreaValue = document.getElementById('supportArea').value;
             }
-            
+
             let originalNotes = formData.get('notes').trim();
             let finalNotes = originalNotes ? `${originalNotes} (行政組長代填)` : "行政組長代填";
-            
+
             let successCount = 0;
             let errorCount = 0;
-            let warningCount = 0; 
+            let warningCount = 0;
             let lastErrorMessage = '';
 
             try {
@@ -1093,17 +1296,17 @@
                         password: adminToken,
                         requestId: generateRequestId(),
                         data: {
-                            workDate: targetDate, 
-                            workShift: getSelectedShift(), 
-                            empId: empIdInput.value, 
-                            empName: empSearchInput.value, 
+                            workDate: targetDate,
+                            workShift: getSelectedShift(),
+                            empId: empIdInput.value,
+                            empName: empSearchInput.value,
                             category: categoryValue,
                             hours: formData.get('hours'),
                             trainingArea: formData.get('trainingArea'),
                             supportArea: supportAreaValue,
                             taskSource: formData.get('taskSource'),
                             shift: formData.get('shift'),
-                            notes: finalNotes 
+                            notes: finalNotes
                         }
                     };
 
@@ -1118,7 +1321,7 @@
                                 submitBtns.forEach(btn => { btn.innerText = `連線忙線中，重試 ${targetDate}...`; });
                             }
                         });
-                        
+
                         const text = await response.text();
                         let data;
                         try {
@@ -1129,7 +1332,7 @@
 
                         if (data.success || data.result === "success") {
                             successCount++;
-                            if (data.hasWarning || (data.message && data.message.includes('重複'))) warningCount++; 
+                            if (data.hasWarning || (data.message && data.message.includes('重複'))) warningCount++;
                         } else {
                             errorCount++;
                             lastErrorMessage = data.message || '未知錯誤';
@@ -1161,7 +1364,7 @@
                         modalIconBox.className = "mx-auto flex items-center justify-center h-14 w-14 rounded-full bg-[#eef5f2] mb-5";
                         modalIconBox.innerHTML = '<svg class="h-7 w-7 text-[#528a7a]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>';
                     }
-                    
+
                     successModal.classList.remove('hidden');
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                     resetFormWithLocks();
@@ -1177,14 +1380,10 @@
             } finally {
                 submitBtns.forEach(btn => {
                     btn.disabled = false;
-                    if(btn.classList.contains('w-full')) {
-                        btn.innerHTML = `<svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>確認並送出批次申報`;
-                    } else {
-                        btn.innerHTML = `<svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>送出申報`;
-                    }
                     btn.classList.replace('bg-[#b8c9c3]', 'theme-primary');
                     btn.classList.add('theme-primary-hover');
                 });
+                updateSelectedDaysUI();
             }
         });
     </script>
