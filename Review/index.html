@@ -62,12 +62,15 @@
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-xl sm:text-2xl font-bold text-[#2d4a41] tracking-wide">放射師 KPI 審核台</h1>
             <span id="rosterSheetBadge" class="text-[11px] font-bold bg-[#eef5f2] text-[#528a7a] px-2.5 py-0.5 rounded-full">載入中...</span>
+            <span class="text-[11px] text-gray-400 font-mono tracking-wider">20261207003版</span>
           </div>
         </div>
         <div class="flex xl:hidden items-center gap-1.5">
           <button type="button" onclick="reloadMonthData(true)" class="px-2.5 py-1.5 rounded-xl bg-[#eef5f2] text-[#528a7a] text-xs font-bold">🔄 同步</button>
-          <a href="https://femhmedimage-kpi-admin.netlify.app/" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-100 text-xs font-bold whitespace-nowrap">主管批次版 ↗</a>
-          <button type="button" onclick="lockSystem()" class="p-1.5 rounded-xl bg-gray-100 text-gray-500">🔒</button>
+          <a href="https://femhmedimage-kpi-admin.netlify.app/" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-100 text-xs font-bold whitespace-nowrap">主管批次版 ↗</a>
+          <button type="button" id="mobileIdleLockBtn" onclick="lockSystem(false)" title="點擊立即鎖定（閒置 5 分鐘將自動鎖定）" class="flex items-center gap-1 px-2 py-1.5 rounded-xl bg-gray-100 text-gray-700 border border-gray-200 text-xs font-mono font-bold">
+            <span>🔒</span><span id="mobileIdleCountdownText" class="tabular-nums">05:00</span>
+          </button>
         </div>
       </div>
 
@@ -80,12 +83,14 @@
         <div class="flex items-center gap-2 w-full sm:w-auto">
           <input type="month" id="monthPicker" class="flex-1 sm:flex-none border border-[#dce5e2] rounded-xl px-3 py-2 text-sm bg-[#fbfcfc] outline-none focus:border-[#528a7a]" />
           <button type="button" onclick="reloadMonthData(true)" class="hidden xl:inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#eef5f2] hover:bg-[#dfeee8] text-[#528a7a] text-sm font-bold transition whitespace-nowrap">🔄 同步最新</button>
-          <a href="https://femhmedimage-kpi-admin.netlify.app/" target="_blank" class="hidden xl:inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100 text-sm font-bold transition whitespace-nowrap">主管批次版 ↗</a>
+          <a href="https://femhmedimage-kpi-admin.netlify.app/" target="_blank" rel="noopener noreferrer" class="hidden xl:inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100 text-sm font-bold transition whitespace-nowrap">主管批次版 ↗</a>
           <button id="saveAllBtn" onclick="saveAllChanges()" disabled class="hidden lg:flex theme-primary text-white font-bold px-5 py-2 rounded-xl text-sm shadow-sm transition disabled:opacity-40 disabled:cursor-not-allowed items-center gap-2">
             <span>儲存變更</span>
             <span id="dirtyCountBadge" class="hidden bg-white text-[#528a7a] text-xs font-bold px-2 py-0.5 rounded-full">0</span>
           </button>
-          <button type="button" onclick="lockSystem()" title="重新鎖定" class="hidden xl:inline-flex items-center justify-center px-3 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600 text-sm transition">🔒</button>
+          <button type="button" id="idleLockBtn" onclick="lockSystem(false)" title="點擊立即鎖定（閒置 5 分鐘將自動鎖定）" class="hidden xl:inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-200 text-sm font-mono font-bold transition">
+            <span>🔒</span><span id="idleCountdownText" class="tabular-nums">05:00</span>
+          </button>
         </div>
       </div>
     </div>
@@ -126,6 +131,10 @@
           <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="filterBtns">
             <button data-filter="ALL" onclick="setFilter('ALL')" class="filter-btn shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-[#528a7a] text-white">全部</button>
             <button data-filter="PENDING" onclick="setFilter('PENDING')" class="filter-btn shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-white border border-gray-200 text-gray-600">待審核</button>
+            <button data-filter="TRAINING" onclick="setFilter('TRAINING')" class="filter-btn shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 flex items-center gap-1">
+              <span>🎓 教學配對</span>
+              <span id="trainingAlertBadge" class="hidden px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[11px]">0</span>
+            </button>
             <button data-filter="△" onclick="setFilter('△')" class="filter-btn shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-amber-50 text-amber-800 border border-amber-200">△ 待確認</button>
             <button data-filter="ALERT" onclick="setFilter('ALERT')" class="filter-btn shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-rose-50 text-rose-700">⚠ 異常</button>
             <button data-filter="V" onclick="setFilter('V')" class="filter-btn shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-white border border-gray-200 text-gray-600">V 通過</button>
@@ -171,7 +180,7 @@
             <tr class="bg-[#eef5f2] text-[#2d4a41] border-b border-[#dce5e2]">
               <th onclick="toggleDateSort()" class="py-3 px-3 font-semibold whitespace-nowrap cursor-pointer hover:bg-[#dfeee8] select-none">日期 / 申報時段 <span id="sortArrow" class="text-[#528a7a]">↑</span></th>
               <th class="py-3 px-3 font-semibold whitespace-nowrap">同仁 <span class="text-[11px] font-normal text-[#528a7a]">(點姓名查整月)</span></th>
-              <th class="py-3 px-3 font-semibold">申報內容（類別／區域）</th>
+              <th class="py-3 px-3 font-semibold min-w-[240px]">申報內容（類別／區域／雙向勾稽）</th>
               <th class="py-3 px-3 font-semibold bg-[#e3efe9] border-x border-[#d3e3dc]">正式班表對照（班別＋區域）</th>
               <th class="py-3 px-3 font-semibold text-center whitespace-nowrap">申報時數</th>
               <th class="py-3 px-3 font-semibold min-w-[140px]">原同仁備註</th>
@@ -218,8 +227,8 @@
           <thead>
             <tr class="bg-[#eef5f2] text-[#2d4a41] border-b border-[#dce5e2]">
               <th class="py-3 px-4 font-semibold w-28 whitespace-nowrap">日期 (星期)</th>
-              <th class="py-3 px-4 font-semibold w-44">正式班表（班別＋區域）</th>
-              <th class="py-3 px-4 font-semibold">當日 KPI 申報紀錄（已審核預設精簡，點擊可展開）</th>
+              <th class="py-3 px-4 font-semibold w-48">正式班表（班別＋區域）</th>
+              <th class="py-3 px-4 font-semibold">當日 KPI 申報紀錄（含教學／受訓對方審核狀態，點擊可展開）</th>
               <th class="py-3 px-4 font-semibold w-28 text-center whitespace-nowrap">補報</th>
             </tr>
           </thead>
@@ -359,6 +368,11 @@
 
     const DEFAULT_ADMIN_PREFIX = '更正：';
     const _K = 'Mi01LTgtNi05'; // 2-5-8-6-9
+    const IDLE_TIMEOUT_SECONDS = 5 * 60; // 5 分鐘閒置自動鎖定
+
+    const CAT_TEACH_STAFF = '臨床教學-在職人員 (5點/時)';
+    const CAT_TRAINEE = '臨床受訓 (15點/時)';
+    const EXTERNAL_TRAINING_KEYWORDS = ['外訓', '代訓', '院外', '外院'];
 
     const SHIFT_ORDER = {
       'AM': 1, '8-21': 2, 'B': 3, 'D': 4, 'B.D': 4,
@@ -368,7 +382,7 @@
     const hoursAutoRules = {
       '病房': { 'AM': 2, 'PM': 2 },
       'ASRCT': { 'AM': 3, 'PM': 4, 'B': 7, 'D': 7, '10-12': 1, '10-17': 5 },
-      'MR1': { 'AM': 2, 'PM': 1.5, 'B': 3.5, '17-21': 2, '8-21': 5.5, 'G': 3.5 }
+      'MR1': { 'AM': 2, 'PM': 1.5, 'B': 3.5, 'D': 3.5, '17-21': 2, '8-21': 5.5, 'G': 3.5 }
     };
     const generalShiftHoursMap = {
       'AM': 4, 'PM': 4, '17-21': 4, '8-21': 4, 'B': 8, 'D': 8, 'G': 4,
@@ -382,10 +396,109 @@
     let nameToEmpId = {};
     let dirtyRowNumbers = new Set();
     let expandedRowNumbers = new Set();
+    let expandedPairingRows = new Set();
     let dismissedAlerts = new Set(JSON.parse(localStorage.getItem('kpiDismissedAlerts') || '[]'));
     let currentFilter = 'ALL';
     let currentMode = 'AUDIT';
     let currentLoadedMonth = '';
+
+    // ==================== 5 分鐘閒置自動鎖定與倒數計時 ====================
+    let isUnlocked = false;
+    let lastActivityTime = Date.now();
+    let idleTimerInterval = null;
+    let lastActivityResetThrottle = 0;
+
+    function formatCountdown(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const mm = String(Math.floor(s / 60)).padStart(2, '0');
+      const ss = String(s % 60).padStart(2, '0');
+      return `${mm}:${ss}`;
+    }
+
+    function updateIdleCountdownDisplay(remainingSec) {
+      const formatted = formatCountdown(remainingSec);
+      const textEl = document.getElementById('idleCountdownText');
+      const btnEl = document.getElementById('idleLockBtn');
+      const mTextEl = document.getElementById('mobileIdleCountdownText');
+      const mBtnEl = document.getElementById('mobileIdleLockBtn');
+
+      if (textEl) textEl.textContent = formatted;
+      if (mTextEl) mTextEl.textContent = formatted;
+
+      if (btnEl) {
+        if (remainingSec <= 30) {
+          btnEl.className = 'hidden xl:inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 border border-rose-200 text-sm font-mono font-bold transition animate-pulse';
+        } else if (remainingSec <= 60) {
+          btnEl.className = 'hidden xl:inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-200 text-sm font-mono font-bold transition';
+        } else {
+          btnEl.className = 'hidden xl:inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-200 text-sm font-mono font-bold transition';
+        }
+      }
+
+      if (mBtnEl) {
+        if (remainingSec <= 30) {
+          mBtnEl.className = 'flex items-center gap-1 px-2 py-1.5 rounded-xl bg-rose-100 text-rose-700 border border-rose-200 text-xs font-mono font-bold animate-pulse';
+        } else if (remainingSec <= 60) {
+          mBtnEl.className = 'flex items-center gap-1 px-2 py-1.5 rounded-xl bg-amber-100 text-amber-800 border border-amber-200 text-xs font-mono font-bold';
+        } else {
+          mBtnEl.className = 'flex items-center gap-1 px-2 py-1.5 rounded-xl bg-gray-100 text-gray-700 border border-gray-200 text-xs font-mono font-bold';
+        }
+      }
+    }
+
+    function startIdleTimer() {
+      stopIdleTimer();
+      lastActivityTime = Date.now();
+      updateIdleCountdownDisplay(IDLE_TIMEOUT_SECONDS);
+
+      idleTimerInterval = setInterval(() => {
+        if (!isUnlocked) {
+          stopIdleTimer();
+          return;
+        }
+        const elapsedSec = (Date.now() - lastActivityTime) / 1000;
+        const remainingSec = Math.max(0, Math.ceil(IDLE_TIMEOUT_SECONDS - elapsedSec));
+        updateIdleCountdownDisplay(remainingSec);
+
+        if (remainingSec <= 0) {
+          stopIdleTimer();
+          lockSystem(true);
+        }
+      }, 1000);
+    }
+
+    function stopIdleTimer() {
+      if (idleTimerInterval) {
+        clearInterval(idleTimerInterval);
+        idleTimerInterval = null;
+      }
+    }
+
+    function onUserActivity() {
+      if (!isUnlocked) return;
+      const now = Date.now();
+      if (now - lastActivityResetThrottle < 400) return;
+      lastActivityResetThrottle = now;
+      lastActivityTime = now;
+      updateIdleCountdownDisplay(IDLE_TIMEOUT_SECONDS);
+    }
+
+    ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll', 'click', 'input', 'change'].forEach(evt => {
+      window.addEventListener(evt, onUserActivity, { passive: true });
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && isUnlocked) {
+        const elapsedSec = (Date.now() - lastActivityTime) / 1000;
+        const remainingSec = Math.max(0, Math.ceil(IDLE_TIMEOUT_SECONDS - elapsedSec));
+        if (remainingSec <= 0) {
+          stopIdleTimer();
+          lockSystem(true);
+        } else {
+          updateIdleCountdownDisplay(remainingSec);
+        }
+      }
+    });
 
     window.addEventListener('beforeunload', (e) => {
       if (dirtyRowNumbers.size > 0) {
@@ -401,20 +514,26 @@
     let isDrawing = false, selectedNodes = [];
 
     function unlockApp() {
+      isUnlocked = true;
       sessionStorage.setItem('kpiAuditUnlocked', '1');
+      document.getElementById('patternError').textContent = '';
       const overlay = document.getElementById('loginOverlay');
       overlay.style.opacity = '0';
       setTimeout(() => {
         overlay.classList.add('hidden');
         document.getElementById('mainApp').classList.remove('blur-sm', 'pointer-events-none');
+        startIdleTimer();
         initAppData();
       }, 250);
     }
 
-    function lockSystem() {
-      if (dirtyRowNumbers.size > 0 && !confirm(`尚有 ${dirtyRowNumbers.size} 筆變更未存檔，確定要鎖定畫面嗎？`)) return;
+    function lockSystem(isAuto = false) {
+      if (!isAuto && dirtyRowNumbers.size > 0 && !confirm(`尚有 ${dirtyRowNumbers.size} 筆變更未存檔，確定要鎖定畫面嗎？`)) return;
+      isUnlocked = false;
+      stopIdleTimer();
       sessionStorage.removeItem('kpiAuditUnlocked');
       resetPatternVisual();
+      document.getElementById('patternError').textContent = isAuto ? '閒置超過 5 分鐘，系統已自動鎖定' : '';
       document.getElementById('mainApp').classList.add('blur-sm', 'pointer-events-none');
       const overlay = document.getElementById('loginOverlay');
       overlay.classList.remove('hidden');
@@ -523,6 +642,7 @@
             const name = (typeof obj === 'object' && obj !== null) ? obj.name : obj;
             if (name) nameToEmpId[String(name).trim()] = id;
           });
+          renderCurrentView();
         }
       } catch (e) { console.warn('員工名冊載入失敗', e); }
     }
@@ -547,6 +667,7 @@
         currentLoadedMonth = month;
         dirtyRowNumbers.clear();
         expandedRowNumbers.clear();
+        expandedPairingRows.clear();
         officialRoster = result.roster || {};
         staffOrder = result.staffOrder || Object.keys(officialRoster);
 
@@ -556,7 +677,7 @@
           adminNote: DEFAULT_ADMIN_PREFIX
         }));
 
-        records.forEach(r => { if (r.empName && r.empId) nameToEmpId[r.empName] = r.empId; });
+        records.forEach(r => { if (r.empName && r.empId) nameToEmpId[cleanStaffName(r.empName)] = r.empId; });
 
         document.getElementById('rosterSheetBadge').textContent = result.rosterSheetName
           ? `班表：${result.rosterSheetName}`
@@ -572,9 +693,403 @@
       }
     }
 
+    // ==================== 核心解析器：正式班表「/ 區分上下午」與「() 抽出備註」 ====================
+    function isOffSegment(seg) {
+      const s = String(seg || '').trim().toUpperCase();
+      return !s || s === 'OFF' || s === '休' || s === '例' || s === '國' || s === '公假';
+    }
+
+    function parseDutyCell(rawArea) {
+      const raw = String(rawArea || '').trim();
+      if (!raw || raw === '—') {
+        return { raw: '', hasSlash: false, amDuty: '', pmDuty: '', notes: [], allNotesText: '' };
+      }
+
+      // 抽出所有括號 () 與 （） 內的文字作為班表備註
+      const notes = [];
+      const cleaned = raw.replace(/[\(（]([^\)）]+)[\)）]/g, (_, inner) => {
+        const t = String(inner || '').trim();
+        if (t) notes.push(t);
+        return '';
+      }).trim();
+
+      const hasSlash = cleaned.includes('/');
+      let amDuty = '';
+      let pmDuty = '';
+
+      if (hasSlash) {
+        const parts = cleaned.split('/');
+        amDuty = String(parts[0] || '').trim();
+        pmDuty = String(parts.slice(1).join('/') || '').trim();
+      } else {
+        // 沒有斜線 / 的格子：一律視為全天（上午＋下午皆在此區）
+        amDuty = cleaned;
+        pmDuty = cleaned;
+      }
+
+      return {
+        raw,
+        hasSlash,
+        amDuty,
+        pmDuty,
+        notes,
+        allNotesText: notes.join(' / ')
+      };
+    }
+
+    function getRosterInfo(empName, date) {
+      const cleanName = cleanStaffName(empName);
+      const info = officialRoster[cleanName]?.[date];
+      if (!info) {
+        return {
+          shift: '查無班表',
+          area: '—',
+          isOff: true,
+          isPartialOff: false,
+          parsedDuty: parseDutyCell('')
+        };
+      }
+      const parsedDuty = parseDutyCell(info.area);
+      const shiftTrim = info.shift.trim();
+      const areaTrim = info.area.trim();
+      const isOff = /^(休|例|國|OFF)$/.test(shiftTrim) || shiftTrim.includes('(OFF)') || shiftTrim.includes('公假') || areaTrim === 'OFF';
+      const isPartialOff = shiftTrim.includes('PM OFF') || shiftTrim.includes('AM OFF') ||
+        (parsedDuty.hasSlash && (isOffSegment(parsedDuty.amDuty) !== isOffSegment(parsedDuty.pmDuty)));
+
+      return { shift: info.shift, area: info.area, isOff, isPartialOff, parsedDuty };
+    }
+
+    // 判斷申報時段與拆解後的上/下午 duty 是否衝突（不輸出「上午/下午」文字到正常班表，僅在衝突警告時精準提示）
+    function getShiftHalfCoverage(workShift) {
+      const s = String(workShift || '').trim();
+      if (['AM', '10-12'].includes(s)) return 'AM';
+      if (['PM', '16-17', 'G', '17-21', 'E', 'F'].includes(s)) return 'PM';
+      if (['B', 'D', 'B.D', '9-18', '10-17', '8-21'].includes(s)) return 'BOTH';
+      return 'UNKNOWN';
+    }
+
+    function evaluateRosterConflict(rec, roster) {
+      if (!roster || roster.shift === '查無班表' || roster.isOff) return null;
+      const d = roster.parsedDuty;
+      if (!d || !d.hasSlash) return null;
+
+      const half = getShiftHalfCoverage(rec.workShift);
+      if (half === 'UNKNOWN') return null;
+
+      const amIsOff = isOffSegment(d.amDuty);
+      const pmIsOff = isOffSegment(d.pmDuty);
+
+      // 1) 檢查半天 OFF 卻申報該半天
+      if (half === 'AM' && amIsOff) {
+        return `⚠️ 班表前半為 OFF/無勤務，卻申報 ${rec.workShift}`;
+      }
+      if (half === 'PM' && pmIsOff) {
+        return `⚠️ 班表後半為 OFF/無勤務，卻申報 ${rec.workShift}`;
+      }
+
+      // 2) 檢查「第二人力」雙人機房 (ASRCT / MR1 / 病房) 是否與排班半天錯置
+      if (rec.category === '第二人力 (20點/時)') {
+        const targetRoom = String(rec.detailArea || '').trim();
+        if (['ASRCT', 'MR1', '病房'].includes(targetRoom)) {
+          const inAm = !amIsOff && d.amDuty.includes(targetRoom);
+          const inPm = !pmIsOff && d.pmDuty.includes(targetRoom);
+          if (half === 'AM' && !inAm && inPm) {
+            return `⚠️ 班表僅後半在 ${targetRoom}，與 ${rec.workShift} 不符`;
+          }
+          if (half === 'PM' && !inPm && inAm) {
+            return `⚠️ 班表僅前半在 ${targetRoom}，與 ${rec.workShift} 不符`;
+          }
+        }
+      }
+
+      return null;
+    }
+
+    // ==================== 核心演算法：教學／受訓雙向智慧配對引擎 ====================
+    function cleanStaffName(raw) {
+      return String(raw || '').replace(/[\(（].*?[\)）]/g, '').replace(/\s+/g, '').trim();
+    }
+
+    function buildStaffLookupHelper() {
+      const nameSet = new Set();
+      Object.keys(nameToEmpId).forEach(n => { const c = cleanStaffName(n); if (c) nameSet.add(c); });
+      Object.keys(officialRoster).forEach(n => { const c = cleanStaffName(n); if (c) nameSet.add(c); });
+      records.forEach(r => { const c = cleanStaffName(r.empName); if (c) nameSet.add(c); });
+
+      const fullNames = Array.from(nameSet).sort((a, b) => b.length - a.length);
+      const suffixCount = {};
+      const suffixToFull = {};
+
+      fullNames.forEach(fn => {
+        if (fn.length >= 2) {
+          const last2 = fn.slice(-2);
+          suffixCount[last2] = (suffixCount[last2] || 0) + 1;
+          suffixToFull[last2] = fn;
+        }
+      });
+
+      const uniqueShortNames = Object.keys(suffixCount)
+        .filter(s => suffixCount[s] === 1)
+        .sort((a, b) => b.length - a.length);
+
+      return { fullNames, uniqueShortNames, suffixToFull };
+    }
+
+    function extractMentionedNames(text, selfName, helper) {
+      const note = String(text || '').trim();
+      const selfClean = cleanStaffName(selfName);
+      if (!note) return [];
+
+      const matched = new Set();
+
+      helper.fullNames.forEach(fn => {
+        if (fn !== selfClean && note.includes(fn)) {
+          matched.add(fn);
+        }
+      });
+
+      helper.uniqueShortNames.forEach(sn => {
+        const full = helper.suffixToFull[sn];
+        if (full && full !== selfClean && !matched.has(full) && note.includes(sn)) {
+          matched.add(full);
+        }
+      });
+
+      return Array.from(matched);
+    }
+
+    function isTrainingPairCategory(cat) {
+      return cat === CAT_TEACH_STAFF || cat === CAT_TRAINEE;
+    }
+
+    function analyzeTrainingPairing(rec, helper) {
+      if (!isTrainingPairCategory(rec.category)) return null;
+
+      const isTeacher = rec.category === CAT_TEACH_STAFF;
+      const targetCategory = isTeacher ? CAT_TRAINEE : CAT_TEACH_STAFF;
+      const targetRoleLabel = isTeacher ? '受訓者' : '教學者';
+      const selfName = cleanStaffName(rec.empName);
+      const noteText = String(rec.origNote || '').trim();
+
+      const isExternal = EXTERNAL_TRAINING_KEYWORDS.some(kw => noteText.includes(kw));
+      const mentionedNames = extractMentionedNames(noteText, selfName, helper);
+
+      const sameDayCounterparts = records.filter(r =>
+        r.date === rec.date &&
+        r.category === targetCategory &&
+        cleanStaffName(r.empName) !== selfName
+      );
+
+      const matchedMap = new Map();
+      const missingNames = [];
+
+      mentionedNames.forEach(targetName => {
+        const foundList = sameDayCounterparts.filter(r => cleanStaffName(r.empName) === targetName);
+        if (foundList.length > 0) {
+          foundList.forEach(f => matchedMap.set(f.rowNumber, { rec: f, viaReverse: false }));
+        } else {
+          missingNames.push(targetName);
+        }
+      });
+
+      let hasReverseMatch = false;
+      sameDayCounterparts.forEach(candidate => {
+        if (matchedMap.has(candidate.rowNumber)) return;
+        const candidateMentions = extractMentionedNames(candidate.origNote, cleanStaffName(candidate.empName), helper);
+        if (candidateMentions.includes(selfName)) {
+          matchedMap.set(candidate.rowNumber, { rec: candidate, viaReverse: true });
+          hasReverseMatch = true;
+        }
+      });
+
+      const matchedItems = Array.from(matchedMap.values());
+      const totalMatchedHours = Math.round(matchedItems.reduce((sum, item) => sum + Number(item.rec.hours || 0), 0) * 10) / 10;
+
+      if (matchedItems.length > 0 && missingNames.length === 0) {
+        return {
+          status: 'MATCHED',
+          needsAttention: false,
+          isTeacher,
+          targetCategory,
+          targetRoleLabel,
+          matchedItems,
+          missingNames: [],
+          totalMatchedHours,
+          hasReverseMatch
+        };
+      }
+
+      if (missingNames.length > 0) {
+        return {
+          status: 'MISSING_COUNTERPARTY',
+          needsAttention: true,
+          isTeacher,
+          targetCategory,
+          targetRoleLabel,
+          matchedItems,
+          missingNames,
+          totalMatchedHours
+        };
+      }
+
+      if (isExternal) {
+        return {
+          status: 'EXTERNAL',
+          needsAttention: false,
+          isTeacher,
+          targetCategory,
+          targetRoleLabel,
+          matchedItems: [],
+          missingNames: [],
+          totalMatchedHours: 0
+        };
+      }
+
+      return {
+        status: 'NO_NAME',
+        needsAttention: true,
+        isTeacher,
+        targetCategory,
+        targetRoleLabel,
+        matchedItems: [],
+        missingNames: [],
+        totalMatchedHours: 0
+      };
+    }
+
+    function togglePairingDetail(rowNumber) {
+      if (expandedPairingRows.has(rowNumber)) expandedPairingRows.delete(rowNumber);
+      else expandedPairingRows.add(rowNumber);
+      renderCurrentView();
+    }
+
+    function renderCompactPairingBadge(pairing) {
+      if (!pairing) return '';
+      if (pairing.status === 'MATCHED') {
+        return pairing.matchedItems.map(m => {
+          const rev = m.rec.review;
+          if (rev === 'V') {
+            return `<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-[11px]">🎓 ${escapeHtml(m.rec.empName)}：V已通過</span>`;
+          } else if (rev === '△') {
+            return `<span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 font-bold text-[11px]">🎓 ${escapeHtml(m.rec.empName)}：△待確認</span>`;
+          } else if (rev === 'X') {
+            return `<span class="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 font-bold text-[11px]">🎓 ${escapeHtml(m.rec.empName)}：X不過</span>`;
+          }
+          return `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 font-bold text-[11px]">🎓 ${escapeHtml(m.rec.empName)}：未審核</span>`;
+        }).join(' ');
+      }
+      if (pairing.status === 'MISSING_COUNTERPARTY') {
+        return `<span class="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 font-bold text-[11px]">🚨 ${escapeHtml(pairing.missingNames.join('、'))}：未申報</span>`;
+      }
+      if (pairing.status === 'EXTERNAL') {
+        return `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200 font-bold text-[11px]">ℹ️ 外訓（免對帳）</span>`;
+      }
+      return `<span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 font-bold text-[11px]">⚠️ 備註未寫對方姓名</span>`;
+    }
+
+    function renderPairingBlock(rec, pairing, forceOpenDrawer = false) {
+      if (!pairing) return '';
+      const isExpanded = forceOpenDrawer || expandedPairingRows.has(rec.rowNumber);
+      const toggleHint = forceOpenDrawer ? '' : `<span class="ml-1 opacity-75">${isExpanded ? '▴' : '▾'}</span>`;
+
+      let badgeHtml = '';
+      if (pairing.status === 'MATCHED') {
+        const namesSummary = pairing.matchedItems
+          .map(m => `${escapeHtml(m.rec.empName)}(${escapeHtml(m.rec.workShift)} ${m.rec.hours}hr)`)
+          .join(' + ');
+        const prefix = pairing.hasReverseMatch ? '✓ 反向配對' : '✓ 已配對';
+        badgeHtml = `
+          <button type="button" onclick="togglePairingDetail(${rec.rowNumber})" class="mt-1.5 inline-flex items-center flex-wrap gap-1 text-left text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition">
+            <span>${prefix}${pairing.targetRoleLabel}：${namesSummary}</span>${toggleHint}
+          </button>`;
+      } else if (pairing.status === 'MISSING_COUNTERPARTY') {
+        badgeHtml = `
+          <button type="button" onclick="togglePairingDetail(${rec.rowNumber})" class="mt-1.5 inline-flex items-center flex-wrap gap-1 text-left text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
+            <span>🚨 ${pairing.targetRoleLabel}未申報：${escapeHtml(pairing.missingNames.join('、'))}</span>${toggleHint}
+          </button>`;
+      } else if (pairing.status === 'EXTERNAL') {
+        badgeHtml = `
+          <div class="mt-1.5 inline-flex items-center text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 border border-slate-200">
+            ℹ️ 外訓／院外人員（免對帳）
+          </div>`;
+      } else {
+        badgeHtml = `
+          <button type="button" onclick="togglePairingDetail(${rec.rowNumber})" class="mt-1.5 inline-flex items-center gap-1 text-left text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">
+            <span>⚠️ 備註未寫人名（無配對）</span>${toggleHint}
+          </button>`;
+      }
+
+      if (!isExpanded || pairing.status === 'EXTERNAL') return badgeHtml;
+
+      let drawerContent = '';
+      if (pairing.matchedItems.length > 0) {
+        drawerContent += pairing.matchedItems.map(m => {
+          const r = m.rec;
+          const revTag = r.review === 'V' ? '<span class="text-emerald-700 font-bold">[V 通過]</span>'
+            : r.review === '△' ? '<span class="text-amber-700 font-bold">[△ 待確認]</span>'
+            : r.review === 'X' ? '<span class="text-rose-700 font-bold">[X 不過]</span>'
+            : '<span class="text-slate-600 font-bold">[未審核]</span>';
+          const reverseNote = m.viaReverse ? '<span class="ml-1 text-[10px] bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded">反向搜尋抓到</span>' : '';
+          const quickPassBtn = r.review !== 'V'
+            ? `<button type="button" onclick="quickPassCounterparty(${r.rowNumber})" class="px-2 py-0.5 rounded-md bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-[11px] shadow-sm transition">✓ 順便幫對方按 V</button>`
+            : '';
+
+          return `
+            <div class="text-[11px] text-gray-700 bg-white rounded-lg p-2 border border-gray-200 space-y-1">
+              <div class="flex items-center justify-between gap-1.5 flex-wrap">
+                <div class="flex items-center gap-1 flex-wrap">
+                  <button type="button" onclick="jumpToStaffRoster('${escapeHtml(r.empName)}')" class="font-bold text-[#2d4a41] hover:text-[#528a7a] underline decoration-dotted">${escapeHtml(r.empName)}</button>
+                  <span class="text-gray-500">（${escapeHtml(r.category.split(' ')[0])}）</span>
+                  ${reverseNote}
+                </div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  ${revTag}
+                  ${quickPassBtn}
+                </div>
+              </div>
+              <div>時段：<b>${escapeHtml(r.workShift)}</b> ｜ 區域：<b>${escapeHtml(r.detailArea || '—')}</b> ｜ 時數：<b>${r.hours} hr</b></div>
+              <div class="text-gray-500">備註：${escapeHtml(r.origNote || '（無）')}</div>
+            </div>`;
+        }).join('');
+      }
+
+      if (pairing.missingNames.length > 0) {
+        drawerContent += pairing.missingNames.map(missName => `
+          <div class="text-[11px] bg-rose-50/90 border border-rose-200 rounded-lg p-2 flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-rose-800 font-bold">同日查無「${escapeHtml(missName)}」的${pairing.targetRoleLabel}申報紀錄</span>
+            <button type="button" onclick="openProxyModalForTraining('${escapeHtml(missName)}', '${rec.date}', '${escapeHtml(pairing.targetCategory)}', '${escapeHtml(rec.detailArea || '')}', '${escapeHtml(rec.empName)}')" class="px-2 py-1 rounded-md bg-rose-600 hover:bg-rose-700 text-white font-bold text-[11px] shadow-sm">
+              + 幫${escapeHtml(missName)}補報
+            </button>
+          </div>
+        `).join('');
+      }
+
+      if (pairing.status === 'NO_NAME') {
+        drawerContent += `
+          <div class="text-[11px] text-amber-900 bg-amber-50/80 border border-amber-200 rounded-lg p-2">
+            備註中未辨識出科內同仁姓名，且同日無其他人的備註提到「${escapeHtml(rec.empName)}」。請確認是否為外訓或漏填姓名。
+          </div>`;
+      }
+
+      return `${badgeHtml}<div class="mt-1.5 p-2 rounded-xl bg-white/80 border border-[#dce5e2] space-y-1.5">${drawerContent}</div>`;
+    }
+
+    function quickPassCounterparty(targetRowNumber) {
+      const targetRec = records.find(r => r.rowNumber === targetRowNumber);
+      if (!targetRec) return;
+      if (targetRec.review === 'X' && targetRec.hours === 0 && targetRec.prevHours) {
+        targetRec.hours = targetRec.prevHours;
+      }
+      targetRec.review = 'V';
+      dirtyRowNumbers.add(targetRowNumber);
+      expandedRowNumbers.add(targetRowNumber);
+      renderCurrentView();
+      showToast(`✓ 已順便將「${targetRec.empName}」標記為 V（請記得按儲存變更）`);
+    }
+
     // ==================== 點擊同仁姓名快速跳轉至單人整月查核 ====================
     function jumpToStaffRoster(empName) {
-      const cleanName = String(empName || '').replace(/[\(（].*?[\)）]/g, '').trim();
+      const cleanName = cleanStaffName(empName);
       const sel = document.getElementById('rosterStaffSelect');
       let exists = Array.from(sel.options).some(opt => opt.value === cleanName);
       if (!exists && cleanName) {
@@ -730,9 +1245,35 @@
       renderCurrentView();
     }
 
+    function buildGlobalPairingMap() {
+      const helper = buildStaffLookupHelper();
+      const pairingMap = new Map();
+      let trainingAttentionCount = 0;
+
+      records.forEach(rec => {
+        const p = analyzeTrainingPairing(rec, helper);
+        if (p) {
+          pairingMap.set(rec.rowNumber, p);
+          if (p.needsAttention) trainingAttentionCount++;
+        }
+      });
+
+      const alertBadgeEl = document.getElementById('trainingAlertBadge');
+      if (alertBadgeEl) {
+        if (trainingAttentionCount > 0) {
+          alertBadgeEl.textContent = trainingAttentionCount;
+          alertBadgeEl.classList.remove('hidden');
+        } else {
+          alertBadgeEl.classList.add('hidden');
+        }
+      }
+      return pairingMap;
+    }
+
     function renderCurrentView() {
-      renderAuditView();
-      if (currentMode === 'ROSTER') renderRosterMode();
+      const pairingMap = buildGlobalPairingMap();
+      renderAuditView(pairingMap);
+      if (currentMode === 'ROSTER') renderRosterMode(pairingMap);
     }
 
     function initStaffDropdown() {
@@ -743,31 +1284,28 @@
       if (prevVal && names.includes(prevVal)) sel.value = prevVal;
     }
 
-    function clearDateFilter() { document.getElementById('dateFilter').value = ''; renderAuditView(); }
+    function clearDateFilter() { document.getElementById('dateFilter').value = ''; renderCurrentView(); }
     function toggleDateSort() {
       const sel = document.getElementById('sortSelect');
       sel.value = (sel.value === 'date_asc') ? 'date_desc' : 'date_asc';
-      renderAuditView();
-    }
-
-    function getRosterInfo(empName, date) {
-      const cleanName = String(empName || '').replace(/[\(（].*?[\)）]/g, '').trim();
-      const info = officialRoster[cleanName]?.[date];
-      if (!info) return { shift: '查無班表', area: '—', isOff: true, isPartialOff: false };
-      const isOff = /^(休|例|國|OFF)$/.test(info.shift.trim()) || info.shift.includes('(OFF)') || info.shift.includes('公假') || info.area.trim() === 'OFF';
-      const isPartialOff = info.shift.includes('PM OFF') || info.shift.includes('AM OFF');
-      return { shift: info.shift, area: info.area, isOff, isPartialOff };
+      renderCurrentView();
     }
 
     function setFilter(filter) {
       currentFilter = filter;
       document.querySelectorAll('.filter-btn').forEach(btn => {
         const isActive = btn.dataset.filter === filter;
-        if (btn.dataset.filter === 'ALERT') btn.className = isActive ? 'filter-btn shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-rose-600 text-white' : 'filter-btn shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-rose-50 text-rose-700';
-        else if (btn.dataset.filter === '△') btn.className = isActive ? 'filter-btn shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-amber-500 text-white' : 'filter-btn shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-amber-50 text-amber-800 border border-amber-200';
-        else btn.className = isActive ? 'filter-btn shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-[#528a7a] text-white' : 'filter-btn shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-white border border-gray-200 text-gray-600';
+        if (btn.dataset.filter === 'ALERT') {
+          btn.className = isActive ? 'filter-btn shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-rose-600 text-white' : 'filter-btn shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-rose-50 text-rose-700';
+        } else if (btn.dataset.filter === 'TRAINING') {
+          btn.className = isActive ? 'filter-btn shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-sm flex items-center gap-1' : 'filter-btn shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 flex items-center gap-1';
+        } else if (btn.dataset.filter === '△') {
+          btn.className = isActive ? 'filter-btn shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-amber-500 text-white' : 'filter-btn shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-amber-50 text-amber-800 border border-amber-200';
+        } else {
+          btn.className = isActive ? 'filter-btn shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-[#528a7a] text-white' : 'filter-btn shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-white border border-gray-200 text-gray-600';
+        }
       });
-      renderAuditView();
+      renderCurrentView();
     }
 
     function updateStatsAndSaveBtn() {
@@ -800,7 +1338,29 @@
       };
     }
 
-    function renderAuditView() {
+    function renderRosterBadgeBlock(roster, conflictMsg) {
+      const noteChip = roster.parsedDuty?.allNotesText
+        ? `<div class="mt-1"><span class="inline-block text-[11px] font-medium bg-indigo-50 text-indigo-800 border border-indigo-200 px-2 py-0.5 rounded">📝 ${escapeHtml(roster.parsedDuty.allNotesText)}</span></div>`
+        : '';
+
+      const alertBadge = roster.isOff
+        ? `<span class="inline-block text-[11px] font-bold bg-rose-100 text-rose-700 px-2 py-0.5 rounded mb-1">⚠ 班表休假/OFF</span>`
+        : conflictMsg
+        ? `<span class="inline-block text-[11px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded mb-1">${escapeHtml(conflictMsg)}</span>`
+        : roster.isPartialOff
+        ? `<span class="inline-block text-[11px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded mb-1">⚠ 半日休假</span>`
+        : '';
+
+      return `
+        ${alertBadge}
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="text-xs font-bold px-2 py-0.5 rounded bg-white border border-[#d3e3dc]">${escapeHtml(roster.shift)}</span>
+          <span class="text-xs font-bold px-2 py-0.5 rounded bg-[#528a7a] text-white whitespace-pre-line">${escapeHtml(roster.area || '—')}</span>
+        </div>
+        ${noteChip}`;
+    }
+
+    function renderAuditView(pairingMap = buildGlobalPairingMap()) {
       const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
       const dateFilter = document.getElementById('dateFilter').value;
       const shiftFilter = document.getElementById('shiftFilter').value;
@@ -809,11 +1369,13 @@
 
       let filtered = records.filter(rec => {
         const roster = getRosterInfo(rec.empName, rec.date);
+        const conflictMsg = evaluateRosterConflict(rec, roster);
         if (currentFilter === 'PENDING' && rec.review !== '') return false;
+        if (currentFilter === 'TRAINING' && !isTrainingPairCategory(rec.category)) return false;
         if (currentFilter === '△' && rec.review !== '△') return false;
         if (currentFilter === 'V' && rec.review !== 'V') return false;
         if (currentFilter === 'X' && rec.review !== 'X') return false;
-        if (currentFilter === 'ALERT' && !roster.isOff && !roster.isPartialOff) return false;
+        if (currentFilter === 'ALERT' && !roster.isOff && !roster.isPartialOff && !conflictMsg) return false;
         if (dateFilter && rec.date !== dateFilter) return false;
         if (shiftFilter && rec.workShift !== shiftFilter) return false;
         if (keyword) {
@@ -825,6 +1387,9 @@
 
       filtered.sort((a, b) => {
         const sA = SHIFT_ORDER[a.workShift] ?? 99, sB = SHIFT_ORDER[b.workShift] ?? 99;
+        if (currentFilter === 'TRAINING') {
+          return a.date.localeCompare(b.date) || String(a.detailArea || '').localeCompare(String(b.detailArea || '')) || (sA - sB);
+        }
         if (sortMode === 'date_asc') return a.date.localeCompare(b.date) || (sA - sB);
         if (sortMode === 'date_desc') return b.date.localeCompare(a.date) || (sA - sB);
         if (sortMode === 'shift_asc') return (sA - sB) || a.date.localeCompare(b.date);
@@ -844,15 +1409,15 @@
 
       tbody.innerHTML = filtered.map(rec => {
         const roster = getRosterInfo(rec.empName, rec.date);
+        const conflictMsg = evaluateRosterConflict(rec, roster);
+        const pairing = pairingMap.get(rec.rowNumber);
         const isDirty = dirtyRowNumbers.has(rec.rowNumber);
         const cls = getReviewBtnClasses(rec.review);
         const effAdmin = getEffectiveAdminNote(rec.adminNote);
         const mergedPreview = getMergedNote(rec.origNote, rec.adminNote);
-        const badge = roster.isOff ? `<span class="inline-block text-[11px] font-bold bg-rose-100 text-rose-700 px-2 py-0.5 rounded mb-1">⚠ 班表休假/OFF</span>`
-          : roster.isPartialOff ? `<span class="inline-block text-[11px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded mb-1">⚠ 半日休假</span>` : '';
 
         return `
-          <tr class="rec-item-${rec.rowNumber} hover:bg-[#f8faf9] ${isDirty ? 'dirty-row' : ''}">
+          <tr class="rec-item-${rec.rowNumber} hover:bg-[#f8faf9] align-top ${isDirty ? 'dirty-row' : ''}">
             <td class="py-3 px-3 whitespace-nowrap"><div class="font-bold">${rec.date.slice(5)}</div><span class="text-xs bg-[#eef5f2] text-[#528a7a] px-2 py-0.5 rounded">${escapeHtml(rec.workShift)}</span></td>
             <td class="py-3 px-3 whitespace-nowrap">
               <button type="button" onclick="jumpToStaffRoster('${escapeHtml(rec.empName)}')" title="點擊前往該同仁單人整月查核" class="font-bold text-[#2d4a41] hover:text-[#528a7a] underline decoration-dotted underline-offset-4 transition text-left">
@@ -860,8 +1425,12 @@
               </button>
               <div class="text-xs text-gray-400 font-mono">${escapeHtml(rec.empId)}</div>
             </td>
-            <td class="py-3 px-3"><div class="font-medium">${escapeHtml(rec.category)}</div><div class="text-xs text-[#5c7a6f]">區域：<b>${escapeHtml(rec.detailArea || '—')}</b></div></td>
-            <td class="py-3 px-3 bg-[#f4f9f7] border-x border-[#e4eee9]">${badge}<div class="flex items-center gap-1.5 flex-wrap"><span class="text-xs font-bold px-2 py-0.5 rounded bg-white border border-[#d3e3dc]">${escapeHtml(roster.shift)}</span><span class="text-xs font-bold px-2 py-0.5 rounded bg-[#528a7a] text-white whitespace-pre-line">${escapeHtml(roster.area || '—')}</span></div></td>
+            <td class="py-3 px-3">
+              <div class="font-medium">${escapeHtml(rec.category)}</div>
+              <div class="text-xs text-[#5c7a6f]">區域：<b>${escapeHtml(rec.detailArea || '—')}</b></div>
+              ${renderPairingBlock(rec, pairing, false)}
+            </td>
+            <td class="py-3 px-3 bg-[#f4f9f7] border-x border-[#e4eee9]">${renderRosterBadgeBlock(roster, conflictMsg)}</td>
             <td class="py-3 px-3 whitespace-nowrap"><div class="flex items-center justify-center gap-1"><button type="button" onclick="adjustHours(${rec.rowNumber}, -0.5)" class="w-7 h-7 rounded-lg border border-[#dce5e2] bg-white text-[#528a7a] font-bold">−</button><input type="number" step="0.5" min="0" value="${rec.hours}" onchange="updateHours(${rec.rowNumber}, this.value)" class="w-14 text-center font-bold border border-[#dce5e2] rounded-lg py-1 bg-white" /><button type="button" onclick="adjustHours(${rec.rowNumber}, 0.5)" class="w-7 h-7 rounded-lg border border-[#dce5e2] bg-white text-[#528a7a] font-bold">+</button></div></td>
             <td class="py-3 px-3"><div class="text-xs text-gray-600 bg-gray-50 border border-gray-100 rounded-lg px-2.5 py-2">${escapeHtml(rec.origNote) || '<span class="text-gray-300">（空白）</span>'}</div></td>
             <td class="py-3 px-3"><input type="text" value="${escapeHtml(rec.adminNote)}" oninput="updateAdminNote(${rec.rowNumber}, this.value)" class="w-full text-xs border border-[#dce5e2] rounded-lg px-2.5 py-2 bg-white" /><div class="preview-${rec.rowNumber} text-[11px] text-[#528a7a] mt-1 font-medium ${effAdmin ? '' : 'hidden'}">寫回：${escapeHtml(mergedPreview)}</div></td>
@@ -871,11 +1440,14 @@
 
       mobileBox.innerHTML = filtered.map(rec => {
         const roster = getRosterInfo(rec.empName, rec.date);
+        const conflictMsg = evaluateRosterConflict(rec, roster);
+        const pairing = pairingMap.get(rec.rowNumber);
         const isDirty = dirtyRowNumbers.has(rec.rowNumber);
         const cls = getReviewBtnClasses(rec.review);
         const effAdmin = getEffectiveAdminNote(rec.adminNote);
         const mergedPreview = getMergedNote(rec.origNote, rec.adminNote);
         const alertTag = roster.isOff ? `<span class="text-[11px] font-bold bg-rose-100 text-rose-700 px-2 py-0.5 rounded-md">⚠ 休假/OFF</span>`
+          : conflictMsg ? `<span class="text-[11px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md">${escapeHtml(conflictMsg)}</span>`
           : roster.isPartialOff ? `<span class="text-[11px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md">⚠ 半日休假</span>` : '';
 
         return `
@@ -891,8 +1463,14 @@
             </div>
             <div class="space-y-2">
               <div class="text-sm font-bold">${escapeHtml(rec.category)} <span class="text-xs font-normal text-[#5c7a6f]">（${escapeHtml(rec.detailArea || '—')}）</span></div>
+              ${renderPairingBlock(rec, pairing, false)}
               <div class="bg-[#f4f9f7] border border-[#dceae3] rounded-xl p-2.5 flex items-center justify-between gap-2 flex-wrap">
-                <div class="flex items-center gap-1.5 flex-wrap"><span class="text-[11px] font-bold text-[#5c7a6f]">班表：</span><span class="text-xs font-bold px-2 py-0.5 rounded bg-white border border-[#d3e3dc]">${escapeHtml(roster.shift)}</span><span class="text-xs font-bold px-2 py-0.5 rounded bg-[#528a7a] text-white whitespace-pre-line">${escapeHtml(roster.area || '—')}</span></div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[11px] font-bold text-[#5c7a6f]">班表：</span>
+                  <span class="text-xs font-bold px-2 py-0.5 rounded bg-white border border-[#d3e3dc]">${escapeHtml(roster.shift)}</span>
+                  <span class="text-xs font-bold px-2 py-0.5 rounded bg-[#528a7a] text-white whitespace-pre-line">${escapeHtml(roster.area || '—')}</span>
+                  ${roster.parsedDuty?.allNotesText ? `<span class="text-[11px] font-medium bg-indigo-50 text-indigo-800 border border-indigo-200 px-2 py-0.5 rounded">📝 ${escapeHtml(roster.parsedDuty.allNotesText)}</span>` : ''}
+                </div>
                 ${alertTag}
               </div>
             </div>
@@ -928,16 +1506,16 @@
     function dismissAlert(staffName, date) {
       dismissedAlerts.add(`${staffName}_${date}`);
       localStorage.setItem('kpiDismissedAlerts', JSON.stringify(Array.from(dismissedAlerts)));
-      renderRosterMode();
+      renderCurrentView();
     }
 
     function toggleExpandRecord(rowNumber) {
       if (expandedRowNumbers.has(rowNumber)) expandedRowNumbers.delete(rowNumber);
       else expandedRowNumbers.add(rowNumber);
-      renderRosterMode();
+      renderCurrentView();
     }
 
-    function renderRosterMode() {
+    function renderRosterMode(pairingMap = buildGlobalPairingMap()) {
       const staffName = document.getElementById('rosterStaffSelect').value;
       const hideOff = document.getElementById('hideOffDaysCheck').checked;
       const hideReviewed = document.getElementById('hideReviewedDaysCheck').checked;
@@ -978,11 +1556,18 @@
         const isWeekend = wd === '六' || wd === '日';
         const alertKey = `${staffName}_${date}`;
         const isDismissed = dismissedAlerts.has(alertKey);
-        const maybeMissed = !info.isOff && dayKpis.length === 0 && !isDismissed && KPI_HINT_KEYWORDS.some(k => `${info.shift} ${info.area}`.includes(k));
+        const d = info.parsedDuty;
+        const activeDutyStr = `${d.amDuty} ${d.pmDuty} ${d.allNotesText}`;
+        const maybeMissed = !info.isOff && dayKpis.length === 0 && !isDismissed && KPI_HINT_KEYWORDS.some(k => `${info.shift} ${activeDutyStr}`.includes(k));
         const proxyBtnClass = maybeMissed ? 'bg-amber-500 text-white shadow-sm' : 'bg-white border border-[#dce5e2] text-[#528a7a]';
+
+        const noteBadgeHtml = d.allNotesText
+          ? `<div class="mt-1"><span class="inline-block text-[11px] font-medium bg-indigo-50 text-indigo-800 border border-indigo-200 px-2 py-0.5 rounded">📝 ${escapeHtml(d.allNotesText)}</span></div>`
+          : '';
 
         const kpiCardsHtml = dayKpis.length > 0
           ? `<div class="space-y-2">` + dayKpis.map(k => {
+              const pairing = pairingMap.get(k.rowNumber);
               const isReviewed = Boolean(k.review);
               const isExpanded = !isReviewed || expandedRowNumbers.has(k.rowNumber);
               const isDirty = dirtyRowNumbers.has(k.rowNumber);
@@ -993,6 +1578,7 @@
                   : k.review === '△'
                   ? '<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold text-xs">△ 待確認</span>'
                   : '<span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 font-bold text-xs">X 不通過</span>';
+                const compactPair = renderCompactPairingBadge(pairing);
                 return `
                   <div onclick="toggleExpandRecord(${k.rowNumber})" class="rec-item-${k.rowNumber} cursor-pointer flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-[#e4eee9] bg-[#f8faf9] hover:bg-[#eef5f2] transition ${isDirty ? 'dirty-row' : ''}">
                     <div class="flex items-center gap-2 flex-wrap text-xs">
@@ -1000,6 +1586,7 @@
                       <span class="font-bold text-[#528a7a]">${escapeHtml(k.workShift)}</span>
                       <span class="font-medium text-[#2d4a41]">${escapeHtml(k.category)}</span>
                       <span class="text-gray-500">${k.hours} hr</span>
+                      ${compactPair}
                     </div>
                     <span class="text-[11px] text-gray-400 shrink-0">展開 ▾</span>
                   </div>`;
@@ -1024,6 +1611,7 @@
                     </div>
                   </div>
                   ${k.origNote ? `<div class="text-[11px] text-gray-500 bg-white/80 rounded-lg px-2 py-1">原備註：${escapeHtml(k.origNote)}</div>` : ''}
+                  ${renderPairingBlock(k, pairing, true)}
                   <div>
                     <input type="text" value="${escapeHtml(k.adminNote)}" oninput="updateAdminNote(${k.rowNumber}, this.value)" class="w-full text-xs border border-[#dce5e2] rounded-lg px-2.5 py-1.5 bg-white" />
                     <div class="preview-${k.rowNumber} text-[10px] text-[#528a7a] mt-0.5 font-medium ${effAdmin ? '' : 'hidden'}">寫回：${escapeHtml(mergedPreview)}</div>
@@ -1045,7 +1633,13 @@
         tableRows.push(`
           <tr class="${info.isOff ? 'bg-gray-50/70 text-gray-400' : ''}">
             <td class="py-3 px-4 align-top font-bold ${isWeekend ? 'text-rose-500' : ''}">${date.slice(5)} (${wd})</td>
-            <td class="py-3 px-4 align-top"><span class="text-xs font-bold px-2 py-0.5 rounded border bg-white">${escapeHtml(info.shift)}</span> ${info.area ? `<span class="text-xs font-bold px-2 py-0.5 rounded bg-[#528a7a] text-white">${escapeHtml(info.area)}</span>` : ''}</td>
+            <td class="py-3 px-4 align-top">
+              <div class="flex items-center gap-1 flex-wrap">
+                <span class="text-xs font-bold px-2 py-0.5 rounded border bg-white">${escapeHtml(info.shift)}</span>
+                ${info.area ? `<span class="text-xs font-bold px-2 py-0.5 rounded bg-[#528a7a] text-white">${escapeHtml(info.area)}</span>` : ''}
+              </div>
+              ${noteBadgeHtml}
+            </td>
             <td class="py-3 px-4 align-top">${kpiCardsHtml}</td>
             <td class="py-3 px-4 align-top text-center"><button type="button" onclick="openProxyModal('${escapeHtml(staffName)}', '${date}')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${proxyBtnClass}">+ 協助補報</button></td>
           </tr>`);
@@ -1057,6 +1651,7 @@
                 <span class="font-bold text-sm ${isWeekend ? 'text-rose-500' : 'text-[#2d4a41]'}">${date.slice(5)} (${wd})</span>
                 <span class="text-xs font-bold px-2 py-0.5 rounded border bg-white">${escapeHtml(info.shift)}</span>
                 ${info.area ? `<span class="text-xs font-bold px-2 py-0.5 rounded bg-[#528a7a] text-white">${escapeHtml(info.area)}</span>` : ''}
+                ${d.allNotesText ? `<span class="text-[11px] font-medium bg-indigo-50 text-indigo-800 border border-indigo-200 px-2 py-0.5 rounded">📝 ${escapeHtml(d.allNotesText)}</span>` : ''}
               </div>
               <button type="button" onclick="openProxyModal('${escapeHtml(staffName)}', '${date}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold active:scale-95 ${proxyBtnClass}">+ 補報</button>
             </div>
@@ -1068,10 +1663,23 @@
       mobileBox.innerHTML = cardRows.join('') || `<div class="py-8 text-center text-gray-400 text-sm">此篩選條件下無資料</div>`;
     }
 
-    // ==================== 主管協助補報 Modal ====================
+    // ==================== 主管協助補報 Modal（結合 / 上下午拆解智慧預填） ====================
+    function openProxyModalForTraining(empName, date, targetCategory, area, counterpartName) {
+      openProxyModal(empName, date);
+      const catRadio = document.querySelector(`input[name="proxyCategory"][value="${targetCategory}"]`);
+      if (catRadio) {
+        catRadio.checked = true;
+        updateProxyDynamicSection();
+      }
+      if (area) document.getElementById('proxyTrainingArea').value = area;
+      if (counterpartName) document.getElementById('proxyNotes').value = counterpartName;
+    }
+
     function openProxyModal(empName, date) {
       const empId = nameToEmpId[empName] || '';
       const roster = getRosterInfo(empName, date);
+      const d = roster.parsedDuty;
+
       document.getElementById('proxyEmpId').value = empId;
       document.getElementById('proxyEmpName').value = empName;
       document.getElementById('proxyWorkDate').value = date;
@@ -1082,18 +1690,39 @@
         <span class="bg-gray-100 font-bold px-2 py-0.5 rounded-lg">${date}</span>
         <span class="bg-[#eef5f2] text-[#528a7a] font-bold px-2 py-0.5 rounded-lg">班表：${escapeHtml(roster.shift)} ${escapeHtml(roster.area || '')}</span>`;
 
+      // 1. 預判時段：若為半日班（如 /1FR4 或 1FR2/OFF），自動對應 AM 或 PM
       const cleanShift = roster.shift.replace(/[\(（].*?[\)）]/g, '').trim();
-      const matched = document.querySelector(`input[name="proxyShift"][value="${cleanShift}"]`);
+      let suggestedShift = cleanShift;
+      if (d && d.hasSlash) {
+        const amOff = isOffSegment(d.amDuty);
+        const pmOff = isOffSegment(d.pmDuty);
+        if (amOff && !pmOff) suggestedShift = 'PM';
+        else if (!amOff && pmOff) suggestedShift = 'AM';
+        else if (!amOff && !pmOff) {
+          // 兩半皆有勤務時，優先對準含 KPI 關鍵字的那半天
+          const amHasKpi = KPI_HINT_KEYWORDS.some(k => d.amDuty.includes(k));
+          const pmHasKpi = KPI_HINT_KEYWORDS.some(k => d.pmDuty.includes(k));
+          if (!amHasKpi && pmHasKpi) suggestedShift = 'PM';
+          else if (amHasKpi && !pmHasKpi) suggestedShift = 'AM';
+        }
+      }
+
+      const matched = document.querySelector(`input[name="proxyShift"][value="${suggestedShift}"]`);
       if (matched) matched.checked = true;
       else document.querySelector('input[name="proxyShift"][value="AM"]').checked = true;
 
-      if (roster.area.includes('公') || roster.shift.includes('公')) document.querySelector('input[name="proxyCategory"][value="行政公務 (20點/時)"]').checked = true;
-      else document.querySelector('input[name="proxyCategory"][value="第二人力 (20點/時)"]').checked = true;
+      // 2. 預判工作類別與雙人機房
+      const effectiveDutyText = `${d.amDuty} ${d.pmDuty} ${d.allNotesText}`;
+      if (effectiveDutyText.includes('公') || roster.shift.includes('公')) {
+        document.querySelector('input[name="proxyCategory"][value="行政公務 (20點/時)"]').checked = true;
+      } else {
+        document.querySelector('input[name="proxyCategory"][value="第二人力 (20點/時)"]').checked = true;
+      }
 
       document.querySelectorAll('input[name="proxySecondArea"]').forEach(r => r.checked = false);
-      if (roster.area.includes('ASRCT')) document.querySelector('input[name="proxySecondArea"][value="ASRCT"]').checked = true;
-      else if (roster.area.includes('MR1')) document.querySelector('input[name="proxySecondArea"][value="MR1"]').checked = true;
-      else if (roster.area.includes('病房')) document.querySelector('input[name="proxySecondArea"][value="病房"]').checked = true;
+      if (effectiveDutyText.includes('ASRCT')) document.querySelector('input[name="proxySecondArea"][value="ASRCT"]').checked = true;
+      else if (effectiveDutyText.includes('MR1')) document.querySelector('input[name="proxySecondArea"][value="MR1"]').checked = true;
+      else if (effectiveDutyText.includes('病房')) document.querySelector('input[name="proxySecondArea"][value="病房"]').checked = true;
 
       updateProxyDynamicSection();
       document.getElementById('proxyModal').classList.remove('hidden');
@@ -1206,12 +1835,14 @@
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.remove('hidden');
-      setTimeout(() => t.classList.add('hidden'), 2600);
+      setTimeout(() => t.classList.add('hidden'), 2800);
     }
 
     if (sessionStorage.getItem('kpiAuditUnlocked') === '1') {
+      isUnlocked = true;
       document.getElementById('loginOverlay').classList.add('hidden');
       document.getElementById('mainApp').classList.remove('blur-sm', 'pointer-events-none');
+      startIdleTimer();
       initAppData();
     }
   </script>
