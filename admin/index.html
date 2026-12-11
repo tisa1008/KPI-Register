@@ -36,29 +36,27 @@
         }
         .blur-sm { filter: blur(4px); }
 
-        /* 圖形密碼鎖樣式 (2-5-8-6-9) */
+        /* 隱私圖形密碼鎖樣式（無軌跡顯示，防旁人窺視） */
         #patternPad { touch-action: none; user-select: none; -webkit-user-select: none; }
         .pattern-dot { width: 56px; height: 56px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; position: relative; z-index: 10; }
-        .pattern-dot-inner { width: 18px; height: 18px; border-radius: 9999px; background-color: #cbd5e1; border: 3px solid #fff; box-shadow: 0 0 0 2px #dce5e2; transition: all 0.15s ease; }
-        .pattern-dot.active .pattern-dot-inner { background-color: #528a7a; box-shadow: 0 0 0 6px rgba(82,138,122,0.22); transform: scale(1.2); }
-        .pattern-dot.error .pattern-dot-inner { background-color: #e11d48; box-shadow: 0 0 0 6px rgba(225,29,72,0.22); }
+        .pattern-dot-inner { width: 16px; height: 16px; border-radius: 9999px; background-color: #cbd5e1; border: 3px solid #fff; box-shadow: 0 0 0 2px #dce5e2; transition: background-color 0.15s ease; }
+        .pattern-dot.error .pattern-dot-inner { background-color: #e11d48; box-shadow: 0 0 0 4px rgba(225,29,72,0.18); }
         @keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-8px)} 40%,80%{transform:translateX(8px)} }
         .animate-shake { animation: shake 0.35s ease; }
     </style>
 </head>
 <body class="theme-bg p-2.5 md:p-4 lg:p-5 min-h-screen text-[#4a5568] relative">
 
-    <!-- ★ 前端大門：圖形密碼鎖遮罩 (2-5-8-6-9) -->
+    <!-- ★ 前端大門：隱私圖形密碼鎖遮罩 -->
     <div id="loginOverlay" class="fixed inset-0 bg-[#f0f4f3]/95 backdrop-blur-md z-[100] flex items-center justify-center p-4 transition-opacity duration-300">
         <div id="loginCard" class="bg-white p-7 sm:p-8 rounded-3xl shadow-2xl max-w-sm w-full border border-[#dce5e2] text-center">
             <div class="mx-auto flex items-center justify-center h-14 w-14 rounded-2xl bg-[#eef5f2] mb-4">
                 <svg class="h-7 w-7 text-[#528a7a]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
             </div>
             <h2 class="text-xl font-bold theme-text-main">主管批次系統登入</h2>
-            <p class="text-xs text-[#5c7a6f] mt-1 mb-5">請滑動繪製解鎖圖形以進入批次作業</p>
+            <p class="text-xs text-[#5c7a6f] mt-1 mb-5">請滑動繪製解鎖圖形（防窺模式：不顯示軌跡）</p>
 
             <div id="patternPad" class="relative mx-auto w-[240px] h-[240px] grid grid-cols-3 grid-rows-3 place-items-center bg-[#f8faf9] rounded-2xl border border-[#e4eee9] p-3">
-                <svg id="patternSvg" class="absolute inset-0 w-full h-full pointer-events-none z-0"></svg>
                 <div class="pattern-dot" data-id="1"><div class="pattern-dot-inner"></div></div>
                 <div class="pattern-dot" data-id="2"><div class="pattern-dot-inner"></div></div>
                 <div class="pattern-dot" data-id="3"><div class="pattern-dot-inner"></div></div>
@@ -86,7 +84,7 @@
                     放射師 KPI 申報表
                     <span class="text-xs font-medium text-[#528a7a] bg-[#eef5f2] px-2.5 py-0.5 rounded-md ml-2.5 border border-[#d3e3dc]">主管批次版</span>
                 </h2>
-                <span class="text-[11px] text-gray-400 font-mono tracking-wider ml-1">20261207006版</span>
+                <span class="text-[11px] text-gray-400 font-mono tracking-wider ml-1">20261211007版</span>
             </div>
 
             <!-- 右側操作區群組 -->
@@ -131,6 +129,13 @@
                    class="flex items-center text-xs md:text-sm bg-white border border-[#d3e3dc] hover:bg-gray-50 text-gray-600 font-medium px-3 py-1.5 rounded-xl transition-colors whitespace-nowrap shadow-sm">
                     <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
                     總表
+                </a>
+
+                <!-- 排班系統 -->
+                <a href="https://femhmedimage-kpi-admin.netlify.app/" target="_blank" rel="noopener noreferrer"
+                   class="flex items-center text-xs md:text-sm bg-sky-50 border border-sky-200 hover:bg-sky-100 text-sky-700 font-bold px-3 py-1.5 rounded-xl transition-colors whitespace-nowrap shadow-sm">
+                    <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    排班系統 ↗
                 </a>
 
                 <!-- 重新鎖定按鈕 ＋ 5分鐘閒置倒數計時器 -->
@@ -393,7 +398,7 @@
         const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxWrkeWI3O3o7PJeXCCt2wzf8ywqcjzEiPd6ZTeJ0We_MpokTkEIqmUDNv94O_fTL0HuQ/exec';
         const EMPLOYEE_API_URL = 'https://script.google.com/macros/s/AKfycbxN266G9nOteMtxxHnhhhlodNF1eYEgNS0_9PTj4QziSzOM3RvjiiM3DfMYn0RtUndf/exec';
 
-        const _PATTERN_K = 'Mi01LTgtNi05'; // 2-5-8-6-9
+        const _PATTERN_K = 'Mi01LTgtNi05';
         const _BACKEND_K = 'YWRtaW4xMDA4';
         const IDLE_TIMEOUT_SECONDS = 5 * 60; // 5 分鐘閒置自動鎖定
 
@@ -527,9 +532,8 @@
             throw lastError;
         }
 
-        // ==================== 圖形密碼鎖 (2-5-8-6-9) ====================
+        // ==================== 隱私圖形密碼鎖（不顯示連線與節點放大軌跡） ====================
         const patternPad = document.getElementById('patternPad');
-        const patternSvg = document.getElementById('patternSvg');
         const patternDots = Array.from(document.querySelectorAll('.pattern-dot'));
         let isDrawing = false;
         let selectedNodes = [];
@@ -560,31 +564,6 @@
             requestAnimationFrame(() => overlay.style.opacity = '1');
         }
 
-        function getDotCenter(dotEl) {
-            const p = patternPad.getBoundingClientRect();
-            const d = dotEl.getBoundingClientRect();
-            return { x: d.left - p.left + d.width / 2, y: d.top - p.top + d.height / 2 };
-        }
-
-        function drawPatternLines(pointerPos = null, isError = false) {
-            if (selectedNodes.length === 0) {
-                patternSvg.innerHTML = '';
-                return;
-            }
-            const color = isError ? '#e11d48' : '#528a7a';
-            let svgHtml = '';
-            for (let i = 0; i < selectedNodes.length - 1; i++) {
-                const p1 = getDotCenter(selectedNodes[i]);
-                const p2 = getDotCenter(selectedNodes[i + 1]);
-                svgHtml += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="${color}" stroke-width="5" stroke-linecap="round" opacity="0.85" />`;
-            }
-            if (pointerPos && !isError) {
-                const last = getDotCenter(selectedNodes[selectedNodes.length - 1]);
-                svgHtml += `<line x1="${last.x}" y1="${last.y}" x2="${pointerPos.x}" y2="${pointerPos.y}" stroke="${color}" stroke-width="4" stroke-linecap="round" opacity="0.45" />`;
-            }
-            patternSvg.innerHTML = svgHtml;
-        }
-
         function hitTestDot(x, y) {
             return patternDots.find(dot => {
                 const r = dot.getBoundingClientRect();
@@ -594,8 +573,7 @@
 
         function resetPatternVisual() {
             selectedNodes = [];
-            patternDots.forEach(d => d.classList.remove('active', 'error'));
-            patternSvg.innerHTML = '';
+            patternDots.forEach(d => d.classList.remove('error'));
         }
 
         patternPad.addEventListener('pointerdown', (e) => {
@@ -606,21 +584,16 @@
             const dot = hitTestDot(e.clientX, e.clientY);
             if (dot) {
                 selectedNodes.push(dot);
-                dot.classList.add('active');
-                drawPatternLines();
             }
         });
 
         patternPad.addEventListener('pointermove', (e) => {
             if (!isDrawing) return;
             e.preventDefault();
-            const p = patternPad.getBoundingClientRect();
             const dot = hitTestDot(e.clientX, e.clientY);
             if (dot && !selectedNodes.includes(dot)) {
                 selectedNodes.push(dot);
-                dot.classList.add('active');
             }
-            drawPatternLines({ x: e.clientX - p.left, y: e.clientY - p.top });
         });
 
         function finishPattern() {
@@ -629,21 +602,17 @@
             if (selectedNodes.length === 0) return;
             const seq = selectedNodes.map(d => d.dataset.id).join('-');
             if (btoa(seq) === _PATTERN_K) {
-                drawPatternLines(null, false);
-                setTimeout(() => {
-                    unlockApp();
-                    resetPatternVisual();
-                }, 160);
+                unlockApp();
+                resetPatternVisual();
             } else {
                 selectedNodes.forEach(d => d.classList.add('error'));
-                drawPatternLines(null, true);
                 const card = document.getElementById('loginCard');
                 card.classList.add('animate-shake');
                 document.getElementById('patternError').textContent = '圖形密碼錯誤，請重新繪製';
                 setTimeout(() => {
                     card.classList.remove('animate-shake');
                     resetPatternVisual();
-                }, 500);
+                }, 450);
             }
         }
         window.addEventListener('pointerup', finishPattern);
